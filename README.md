@@ -1,4 +1,4 @@
-# Mini IMDb
+# Mini Metaldb
 
 ## Mål
 Bygge en sikker full-stack webapplikasjon for musikk folk
