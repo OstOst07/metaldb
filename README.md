@@ -10,5 +10,5 @@ Bygge en sikker full-stack webapplikasjon for musikk folk
 - Docker
 
 ## Status
-Startet prosjekt (Sprint 1)
+Startet prosjekt
 
