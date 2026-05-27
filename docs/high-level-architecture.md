@@ -2,7 +2,7 @@
 User (Browser)
       |
       v
-Frontend (HTML / CSS / JavaScript)
+Frontend (Python / CSS)
       |
       v
 Backend (API)
