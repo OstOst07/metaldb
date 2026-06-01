@@ -11,6 +11,5 @@ Bygge en sikker full-stack webapplikasjon for musikk folk
 
 ## Status
 Startet prosjekt (Sprint 1)
-
-🚧 Under utvikling
+-🚧 Under utvikling
 
