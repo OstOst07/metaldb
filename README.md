@@ -1,12 +1,12 @@
 # Mini MetalDB 🤘
 
-## 🎯 Mål
+## Mål
 Mini MetalDB er et full-stack webprosjekt med fokus på **sikkerhet, struktur og personvern**.  
 Målet er å bygge en trygg plattform for musikkinteresserte, med særlig vekt på god praksis for datahåndtering.
 
 ---
 
-## 🛠️ Teknologi
+## Teknologi
 Prosjektet benytter følgende teknologier:
 
 - **Python**
@@ -16,7 +16,7 @@ Prosjektet benytter følgende teknologier:
 
 ---
 
-## 📦 Status
+## Status
 🚧 **Sprint 1 – Under utvikling**
 
 I denne sprinten har prosjektet hatt fokus på:
