@@ -13,6 +13,9 @@ The project is built using the following technologies:
 - **Django**
 - **PostgreSQL**
 - **Docker**
+- **Pytest**
+- **Git**
+   
 
 ---
 
