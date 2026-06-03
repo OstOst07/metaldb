@@ -1,4 +1,4 @@
-# Mini MetalDB 🤘
+# MetalDB 🤘
 
 ## Goal
 Mini MetalDB is a full-stack web project with a strong focus on **security, structure, and data protection**.  
