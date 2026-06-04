@@ -1,4 +1,4 @@
-# Mini MetalDB 🤘
+# MetalDB 🤘
 
 ## Mål
 Mini MetalDB er et full-stack webprosjekt med fokus på **sikkerhet, struktur og personvern**.  
@@ -13,14 +13,17 @@ Prosjektet benytter følgende teknologier:
 - **Django**
 - **PostgreSQL**
 - **Docker**
+- **Pytest**
+- **Git**
+   
 
 ---
 
 ## Status
 🚧 **Sprint 1 – Under utvikling**
 
-I denne sprinten har prosjektet hatt fokus på:
-- Struktur og oppsett av repository
-- Dokumentasjon og avklaring av scope
-- GDPR, DPIA og risikovurdering
-- Grunnlag for videre utvikling
+During this sprint, the project has focused on:
+- Repository structure and setup
+- Documentation and scope definition
+- GDPR, DPIA, and risk assessment
+- Laying the groundwork for future development
