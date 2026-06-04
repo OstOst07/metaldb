@@ -50,7 +50,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'metaldb.urls'
+ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
     {
