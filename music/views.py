@@ -22,7 +22,7 @@ def login_view(request):
 from django.http import HttpResponse
 
 def home(request):
-    return HttpResponse("Hello World 🤘 Welcome to Mini MetalDB")
+    return HttpResponse("Hello World 🤘 Welcome to MetalDB")
 
 from django.contrib.auth import logout
 
@@ -35,4 +35,18 @@ def logout_view(request):
 
     return JsonResponse({
         "message": "Logout successful"
+    })
+
+from django.contrib.auth.decorators import login_required, user_passes_test
+
+
+def is_admin(user):
+    return user.groups.filter(name="Admin").exists()
+
+
+@login_required
+@user_passes_test(is_admin)
+def admin_only_view(request):
+    return JsonResponse({
+        "message": "Admin access granted"
     })
