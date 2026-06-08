@@ -1,3 +1,4 @@
+from django.shortcuts import render
 from django.contrib.auth import authenticate
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -19,10 +20,8 @@ def login_view(request):
         return JsonResponse({"message": "Login successful"})
     return JsonResponse({"error": "Invalid credentials"}, status=401)
 
-from django.http import HttpResponse
-
 def home(request):
-    return HttpResponse("Hello World 🤘 Welcome to MetalDB")
+    return render(request, "home.html")
 
 from django.contrib.auth import logout
 
