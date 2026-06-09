@@ -86,3 +86,27 @@ def create_band_view(request):
             "country": band.country
         }
     }, status=201)
+
+
+def create_band_form_view(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    if not request.user.groups.filter(name="Admin").exists():
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
+    if request.method == "POST":
+        genre, created = Genre.objects.get_or_create(
+            name=request.POST.get("genre")
+        )
+
+        Band.objects.create(
+            name=request.POST.get("name"),
+            genre=genre,
+            formed_year=request.POST.get("formed_year") or None,
+            country=request.POST.get("country", "")
+        )
+
+        return JsonResponse({"message": "Band created successfully"})
+
+    return render(request, "create_band.html")
