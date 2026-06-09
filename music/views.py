@@ -49,3 +49,40 @@ def admin_only_view(request):
     return JsonResponse({
         "message": "Admin access granted"
     })
+
+from .models import Band, Genre
+
+@csrf_exempt
+def create_band_view(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    if not request.user.groups.filter(name="Admin").exists():
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
+    data = json.loads(request.body)
+
+    genre, created = Genre.objects.get_or_create(
+        name=data.get("genre")
+    )
+
+    band = Band.objects.create(
+        name=data.get("name"),
+        genre=genre,
+        formed_year=data.get("formed_year"),
+        country=data.get("country", "")
+    )
+
+    return JsonResponse({
+        "message": "Band created successfully",
+        "band": {
+            "id": band.id,
+            "name": band.name,
+            "genre": band.genre.name,
+            "formed_year": band.formed_year,
+            "country": band.country
+        }
+    }, status=201)
