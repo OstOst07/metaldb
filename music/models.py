@@ -13,6 +13,7 @@ class Band(models.Model):
     genre = models.ForeignKey(Genre, on_delete=models.CASCADE)
     formed_year = models.IntegerField(null=True, blank=True)
     country = models.CharField(max_length=100, blank=True)
+    is_archived = models.BooleanField(default=False)
 
     def __str__(self):
         return self.name
@@ -27,3 +28,4 @@ class BandMember(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.instrument}"
+
