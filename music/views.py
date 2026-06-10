@@ -128,3 +128,17 @@ def edit_band_view(request, band_id):
     return JsonResponse({
         "message": "Band updated successfully"
     })
+
+@csrf_exempt
+def archive_band_view(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    band = Band.objects.get(id=band_id)
+    band.is_archived = True
+    band.save()
+
+    return JsonResponse({
+        "message": "Band archived successfully",
+        "band_id": band.id
+    })
