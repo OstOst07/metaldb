@@ -110,3 +110,21 @@ def create_band_form_view(request):
         return JsonResponse({"message": "Band created successfully"})
 
     return render(request, "create_band.html")
+
+@csrf_exempt
+def edit_band_view(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    band = Band.objects.get(id=band_id)
+
+    data = json.loads(request.body)
+
+    band.name = data.get("name", band.name)
+    band.country = data.get("country", band.country)
+
+    band.save()
+
+    return JsonResponse({
+        "message": "Band updated successfully"
+    })
