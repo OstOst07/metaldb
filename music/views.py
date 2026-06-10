@@ -142,3 +142,30 @@ def archive_band_view(request, band_id):
         "message": "Band archived successfully",
         "band_id": band.id
     })
+
+@csrf_exempt
+def delete_band_view(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    band = Band.objects.get(id=band_id)
+    band.is_archived = True
+    band.save()
+
+    return JsonResponse({
+        "message": "Band deleted successfully",
+        "band_id": band.id
+    })
+
+def admin_bands_view(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    if not request.user.groups.filter(name="Admin").exists():
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
+    bands = Band.objects.all()
+
+    return render(request, "admin_bands.html", {
+        "bands": bands
+    })
