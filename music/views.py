@@ -169,3 +169,48 @@ def admin_bands_view(request):
     return render(request, "admin_bands.html", {
         "bands": bands
     })
+
+@csrf_exempt
+def create_genre_view(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    data = json.loads(request.body)
+
+    genre = Genre.objects.create(
+        name=data.get("name")
+    )
+
+    return JsonResponse({
+        "message": "Genre created",
+        "id": genre.id
+    })
+
+@csrf_exempt
+def edit_genre_view(request, genre_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    genre = Genre.objects.get(id=genre_id)
+    data = json.loads(request.body)
+
+    genre.name = data.get("name", genre.name)
+    genre.save()
+
+    return JsonResponse({
+        "message": "Genre updated",
+        "id": genre.id
+    })
+
+
+@csrf_exempt
+def delete_genre_view(request, genre_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    genre = Genre.objects.get(id=genre_id)
+    genre.delete()
+
+    return JsonResponse({
+        "message": "Genre deleted"
+    })
