@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Band</title>
+</head>
+<body>
+    <h1>Create Band</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Band name:</label><br>
+        <input type="text" name="name"><br><br>
+
+<select name="genre" required>
+    <option value="">-- Select Genre --</option>
+    <option value="Metal">Metal</option>
+    <option value="Heavy Metal">Heavy Metal</option>
+    <option value="Thrash Metal">Thrash Metal</option>
+    <option value="Death Metal">Death Metal</option>
+    <option value="Black Metal">Black Metal</option>
+    <option value="Power Metal">Power Metal</option>
+    <option value="Doom Metal">Doom Metal</option>
+</select>
+<br><br>
+
+        <label>Formed year:</label><br>
+        <input type="number" name="formed_year"><br><br>
+
+        <label>Country:</label><br>
+        <input type="text" name="country"><br><br>
+
+        <button type="submit">Create band</button>
+    </form>
+
+    <p><a href="/">Back home</a></p>
+</body>
+</html>

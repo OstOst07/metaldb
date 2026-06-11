@@ -18,3 +18,5 @@ __pycache__/
 # Env
 .env
 >>>>>>> 8d632a3 (chore: ignore venv and remove from repo)
+__pycache__/
+*.pyc

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Bands</title>
+</head>
+<body>
+    <h1>Admin Band Management</h1>
+
+    <p><a href="/api/bands/create-form/">Create new band</a></p>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Genre</th>
+            <th>Country</th>
+            <th>Archived</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for band in bands %}
+        <tr>
+            <td>{{ band.id }}</td>
+            <td>{{ band.name }}</td>
+            <td>{{ band.genre.name }}</td>
+            <td>{{ band.country }}</td>
+            <td>{{ band.is_archived }}</td>
+            <td>
+                <a href="/api/bands/edit/{{ band.id }}/">Edit</a>
+
+                <form method="post" action="/api/bands/archive/{{ band.id }}/" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Archive</button>
+                </form>
+
+                <form method="post" action="/api/bands/delete/{{ band.id }}/" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="/">Back home</a></p>
+</body>
+</html>
