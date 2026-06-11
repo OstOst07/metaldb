@@ -50,7 +50,7 @@ def admin_only_view(request):
         "message": "Admin access granted"
     })
 
-from .models import Band, Genre
+from .models import Band, Genre, Person
 
 @csrf_exempt
 def create_band_view(request):
@@ -214,3 +214,29 @@ def delete_genre_view(request, genre_id):
     return JsonResponse({
         "message": "Genre deleted"
     })
+
+
+@csrf_exempt
+def create_person_view(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    data = json.loads(request.body)
+
+    person = Person.objects.create(
+        name=data.get("name"),
+        birth_year=data.get("birth_year"),
+        country=data.get("country", ""),
+        bio=data.get("bio", "")
+    )
+
+    return JsonResponse({
+        "message": "Person created successfully",
+        "person": {
+            "id": person.id,
+            "name": person.name,
+            "birth_year": person.birth_year,
+            "country": person.country,
+            "bio": person.bio
+        }
+    }, status=201)
