@@ -29,3 +29,18 @@ class BandMember(models.Model):
     def __str__(self):
         return f"{self.name} - {self.instrument}"
 
+class Person(models.Model):
+    name = models.CharField(max_length=200)
+    birth_year = models.IntegerField(null=True, blank=True)
+    country = models.CharField(max_length=100, blank=True)
+    bio = models.TextField(blank=True)
+
+    def __str__(self):
+        
+        return self.name
+    band = models.ForeignKey(
+    Band,
+    on_delete=models.CASCADE,
+    null=True,
+    blank=True
+)
