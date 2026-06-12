@@ -240,3 +240,15 @@ def create_person_view(request):
             "bio": person.bio
         }
     }, status=201)
+
+@csrf_exempt
+def delete_person_view(request, person_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    person = Person.objects.get(id=person_id)
+    person.delete()
+
+    return JsonResponse({
+        "message": "Person deleted successfully"
+    })
