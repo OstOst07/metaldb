@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin People</title>
+</head>
+<body>
+    <h1>Admin People Management</h1>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Birth year</th>
+            <th>Country</th>
+            <th>Bio</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for person in people %}
+        <tr>
+            <td>{{ person.id }}</td>
+            <td>{{ person.name }}</td>
+            <td>{{ person.birth_year }}</td>
+            <td>{{ person.country }}</td>
+            <td>{{ person.bio }}</td>
+            <td>
+                <form method="post" action="/api/persons/delete/{{ person.id }}/" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="/">Back home</a></p>
+</body>
+</html>

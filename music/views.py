@@ -252,3 +252,10 @@ def delete_person_view(request, person_id):
     return JsonResponse({
         "message": "Person deleted successfully"
     })
+
+def admin_people_view(request):
+    people = Person.objects.all()
+
+    return render(request, "admin_people.html", {
+        "people": people
+    })
