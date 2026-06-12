@@ -34,13 +34,17 @@ class Person(models.Model):
     birth_year = models.IntegerField(null=True, blank=True)
     country = models.CharField(max_length=100, blank=True)
     bio = models.TextField(blank=True)
+    band = models.ForeignKey(Band, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
-        
         return self.name
-    band = models.ForeignKey(
-    Band,
-    on_delete=models.CASCADE,
-    null=True,
-    blank=True
-)
+
+
+class BandPerson(models.Model):
+    band = models.ForeignKey(Band, on_delete=models.CASCADE)
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    role = models.CharField(max_length=100)
+    joined_year = models.IntegerField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.person.name} in {self.band.name} as {self.role}"
