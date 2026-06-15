@@ -50,7 +50,7 @@ def admin_only_view(request):
         "message": "Admin access granted"
     })
 
-from .models import Band, Genre, Person
+from .models import Band, Genre, Person, BandPerson
 
 @csrf_exempt
 def create_band_view(request):
@@ -259,3 +259,25 @@ def admin_people_view(request):
     return render(request, "admin_people.html", {
         "people": people
     })
+
+@csrf_exempt
+def add_band_person_view(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    data = json.loads(request.body)
+
+    band = Band.objects.get(id=data.get("band_id"))
+    person = Person.objects.get(id=data.get("person_id"))
+
+    link = BandPerson.objects.create(
+        band=band,
+        person=person,
+        role=data.get("role"),
+        joined_year=data.get("joined_year")
+    )
+
+    return JsonResponse({
+        "message": "Person added to band successfully",
+        "id": link.id
+    }, status=201)

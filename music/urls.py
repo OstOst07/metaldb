@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import admin_bands_view, admin_people_view, create_genre_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view
+from .views import add_band_person_view, admin_bands_view, admin_people_view, create_genre_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view
 
 urlpatterns = [
     path("login/", login_view),
@@ -17,4 +17,6 @@ urlpatterns = [
     path("persons/create/", create_person_view),
     path("persons/delete/<int:person_id>/", delete_person_view),
     path("persons/admin/", admin_people_view),
+    path("bands/add-person/", add_band_person_view),
 ]
+

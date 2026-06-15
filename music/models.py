@@ -48,3 +48,4 @@ class BandPerson(models.Model):
 
     def __str__(self):
         return f"{self.person.name} in {self.band.name} as {self.role}"
+    
