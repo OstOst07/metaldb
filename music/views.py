@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -107,7 +107,7 @@ def create_band_form_view(request):
             country=request.POST.get("country", "")
         )
 
-        return JsonResponse({"message": "Band created successfully"})
+        return redirect("/api/bands/admin/")
 
     return render(request, "create_band.html")
 
@@ -138,10 +138,7 @@ def archive_band_view(request, band_id):
     band.is_archived = True
     band.save()
 
-    return JsonResponse({
-        "message": "Band archived successfully",
-        "band_id": band.id
-    })
+    return redirect("/api/bands/admin/")
 
 @csrf_exempt
 def delete_band_view(request, band_id):
@@ -149,13 +146,10 @@ def delete_band_view(request, band_id):
         return JsonResponse({"error": "POST required"}, status=405)
 
     band = Band.objects.get(id=band_id)
-    band.is_archived = True
-    band.save()
+    band.delete()
 
-    return JsonResponse({
-        "message": "Band deleted successfully",
-        "band_id": band.id
-    })
+    return redirect("/api/bands/admin/")
+
 
 def admin_bands_view(request):
     if not request.user.is_authenticated:
@@ -164,7 +158,7 @@ def admin_bands_view(request):
     if not request.user.groups.filter(name="Admin").exists():
         return JsonResponse({"error": "Admin role required"}, status=403)
 
-    bands = Band.objects.all()
+    bands = Band.objects.filter(is_archived=False)
 
     return render(request, "admin_bands.html", {
         "bands": bands
@@ -281,3 +275,16 @@ def add_band_person_view(request):
         "message": "Person added to band successfully",
         "id": link.id
     }, status=201)
+
+
+@csrf_exempt
+def remove_band_person_view(request, link_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    link = BandPerson.objects.get(id=link_id)
+    link.delete()
+
+    return JsonResponse({
+        "message": "Person removed from band successfully"
+    })
