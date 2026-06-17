@@ -1,3 +1,5 @@
+from urllib import request
+
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate
 from django.http import JsonResponse
@@ -288,3 +290,34 @@ def remove_band_person_view(request, link_id):
     return JsonResponse({
         "message": "Person removed from band successfully"
     })
+
+def admin_cast_crew_view(request):
+    if request.method == "POST":
+        BandPerson.objects.create(
+            band=Band.objects.get(id=request.POST.get("band_id")),
+            person=Person.objects.get(id=request.POST.get("person_id")),
+            role=request.POST.get("role")
+        )
+
+        return redirect("/api/bands/cast-crew/admin/")
+
+    return render(request, "admin_cast_crew.html", {
+        "bands": Band.objects.filter(is_archived=False),
+        "people": Person.objects.all(),
+        "links": BandPerson.objects.filter(band__is_archived=False)
+    })
+
+
+def create_person_form_view(request):
+
+    if request.method == "POST":
+        Person.objects.create(
+            name=request.POST.get("name"),
+            birth_year=request.POST.get("birth_year") or None,
+            country=request.POST.get("country", ""),
+            bio=request.POST.get("bio", "")
+        )
+
+        return redirect("/api/persons/admin/")
+
+    return render(request, "create_person.html")

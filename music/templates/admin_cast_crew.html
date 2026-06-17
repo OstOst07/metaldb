@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Band Members</title>
+</head>
+<body>
+
+<h1>Band Members</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label>Band:</label>
+    <select name="band_id">
+        {% for band in bands %}
+        <option value="{{ band.id }}">
+            {{ band.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Person:</label>
+    <select name="person_id">
+        {% for person in people %}
+        <option value="{{ person.id }}">
+            {{ person.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Role:</label>
+    <input type="text" name="role">
+
+    <br><br>
+
+    <button type="submit">Add Member</button>
+</form>
+
+<hr>
+
+<table border="1">
+    <tr>
+        <th>Band</th>
+        <th>Person</th>
+        <th>Role</th>
+    </tr>
+
+    {% for link in links %}
+    <tr>
+        <td>{{ link.band.name }}</td>
+        <td>{{ link.person.name }}</td>
+        <td>{{ link.role }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p><a href="/">Back home</a></p>
+
+</body>
+</html>

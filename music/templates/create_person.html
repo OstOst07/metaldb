@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Person</title>
+</head>
+<body>
+
+<h1>Create Person</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label>Name:</label><br>
+    <input type="text" name="name"><br><br>
+
+    <label>Birth year:</label><br>
+    <input type="number" name="birth_year"><br><br>
+
+    <label>Country:</label><br>
+    <input type="text" name="country"><br><br>
+
+    <label>Bio:</label><br>
+    <textarea name="bio"></textarea><br><br>
+
+    <button type="submit">Create Person</button>
+</form>
+
+<p><a href="/api/persons/admin/">Back</a></p>
+
+</body>
+</html>
