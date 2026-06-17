@@ -113,24 +113,21 @@ def create_band_form_view(request):
 
     return render(request, "create_band.html")
 
-@csrf_exempt
 def edit_band_view(request, band_id):
-    if request.method != "POST":
-        return JsonResponse({"error": "POST required"}, status=405)
-
     band = Band.objects.get(id=band_id)
 
-    data = json.loads(request.body)
+    if request.method == "POST":
+        band.name = request.POST.get("name", band.name)
+        band.country = request.POST.get("country", band.country)
+        band.genre = Genre.objects.get(id=request.POST.get("genre"))
+        band.save()
 
-    band.name = data.get("name", band.name)
-    band.country = data.get("country", band.country)
+        return redirect("/api/bands/admin/")
 
-    band.save()
-
-    return JsonResponse({
-        "message": "Band updated successfully"
+    return render(request, "edit_band.html", {
+        "band": band,
+        "genres": Genre.objects.all()
     })
-
 @csrf_exempt
 def archive_band_view(request, band_id):
     if request.method != "POST":

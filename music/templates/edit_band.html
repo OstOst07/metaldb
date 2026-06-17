@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Band</title>
+</head>
+<body>
+    <h1>Edit Band</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Band name:</label><br>
+        <input type="text" name="name" value="{{ band.name }}"><br><br>
+
+        <label>Genre:</label><br>
+        <select name="genre">
+            {% for genre in genres %}
+                <option value="{{ genre.id }}" {% if genre.id == band.genre.id %}selected{% endif %}>
+                    {{ genre.name }}
+                </option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Country:</label><br>
+        <input type="text" name="country" value="{{ band.country }}"><br><br>
+
+        <button type="submit">Save changes</button>
+    </form>
+
+    <p><a href="/api/bands/admin/">Back</a></p>
+</body>
+</html>
