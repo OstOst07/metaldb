@@ -26,17 +26,22 @@ def home(request):
     return render(request, "home.html")
 
 from django.contrib.auth import logout
+from django.shortcuts import redirect
 
-@csrf_exempt
 def logout_view(request):
-    if request.method != "POST":
-        return JsonResponse({"error": "POST required"}, status=405)
+    """Log out the current user.
 
+    - If called via POST and expecting JSON, return a JSON response.
+    - Otherwise (e.g. clicking the header link / GET), perform logout and
+      redirect back to the homepage.
+    """
+    if request.method == "POST":
+        logout(request)
+        return JsonResponse({"message": "Logout successful"})
+
+    # allow GET for convenience when using a simple anchor link
     logout(request)
-
-    return JsonResponse({
-        "message": "Logout successful"
-    })
+    return redirect("/")
 
 from django.contrib.auth.decorators import login_required, user_passes_test
 
@@ -358,4 +363,30 @@ def browse_bands_api_view(request):
 
     return JsonResponse({
         "bands": data
+    })
+
+def public_bands_view(request):
+    search = request.GET.get("search")
+    genre = request.GET.get("genre")
+    country = request.GET.get("country")
+    sort = request.GET.get("sort")
+
+    bands = Band.objects.filter(is_archived=False)
+
+    if search:
+        bands = bands.filter(name__icontains=search)
+
+    if genre:
+        bands = bands.filter(genre__name__icontains=genre)
+
+    if country:
+        bands = bands.filter(country__icontains=country)
+
+    if sort == "name":
+        bands = bands.order_by("name")
+    elif sort == "year":
+        bands = bands.order_by("formed_year")
+
+    return render(request, "bands.html", {
+        "bands": bands
     })

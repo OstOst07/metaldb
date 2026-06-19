@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bands</title>
+</head>
+<body>
+    <h1>Browse Bands</h1>
+
+    <form method="get">
+        <input type="text" name="search" placeholder="Search band">
+
+        <input type="text" name="genre" placeholder="Genre">
+
+        <input type="text" name="country" placeholder="Country">
+
+        <select name="sort">
+            <option value="">Sort by</option>
+            <option value="name">Name</option>
+            <option value="year">Formed year</option>
+        </select>
+
+        <button type="submit">Search</button>
+    </form>
+
+    <hr>
+
+    {% for band in bands %}
+        <h2>{{ band.name }}</h2>
+        <p>Genre: {{ band.genre.name }}</p>
+        <p>Country: {{ band.country }}</p>
+        <p>Formed: {{ band.formed_year }}</p>
+        <hr>
+    {% empty %}
+        <p>No bands found.</p>
+    {% endfor %}
+
+    <p><a href="/">Back home</a></p>
+</body>
+</html>
