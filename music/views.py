@@ -318,3 +318,44 @@ def create_person_form_view(request):
         return redirect("/api/persons/admin/")
 
     return render(request, "create_person.html")
+
+def browse_bands_api_view(request):
+    search = request.GET.get("search")
+
+    bands = Band.objects.filter(is_archived=False)
+
+    if search:
+        bands = bands.filter(name__icontains=search)
+
+    data = []
+
+    for band in bands:
+        data.append({
+            "id": band.id,
+            "name": band.name,
+            "genre": band.genre.name,
+            "formed_year": band.formed_year,
+            "country": band.country
+        })
+
+    return JsonResponse({
+        "bands": data
+    })
+
+def browse_bands_api_view(request):
+    bands = Band.objects.filter(is_archived=False)
+
+    data = []
+
+    for band in bands:
+        data.append({
+            "id": band.id,
+            "name": band.name,
+            "genre": band.genre.name,
+            "formed_year": band.formed_year,
+            "country": band.country
+        })
+
+    return JsonResponse({
+        "bands": data
+    })
