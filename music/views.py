@@ -1,9 +1,10 @@
 from urllib import request
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.db.models import Avg, Count
 import json
 
 
@@ -57,7 +58,7 @@ def admin_only_view(request):
         "message": "Admin access granted"
     })
 
-from .models import Band, Genre, Person, BandPerson
+from .models import Band, Genre, Person, BandPerson, Review
 
 @csrf_exempt
 def create_band_view(request):
@@ -390,3 +391,36 @@ def public_bands_view(request):
     return render(request, "bands.html", {
         "bands": bands
     })
+
+def band_detail_api(request, band_id):
+    band = get_object_or_404(Band, id=band_id)
+
+    people = []
+
+    for link in BandPerson.objects.filter(band=band):
+        people.append({
+            "id": link.person.id,
+            "name": link.person.name,
+            "role": link.role,
+            "joined_year": link.joined_year,
+        })
+
+    rating = Review.objects.filter(band=band).aggregate(
+        average_rating=Avg("rating"),
+        review_count=Count("id")
+    )
+
+    data = {
+        "id": band.id,
+        "name": band.name,
+        "genre": band.genre.name if band.genre else None,
+        "country": band.country,
+        "formed_year": band.formed_year,
+        "people": people,
+        "rating_summary": {
+            "average_rating": rating["average_rating"],
+            "review_count": rating["review_count"],
+        }
+    }
+
+    return JsonResponse(data)
