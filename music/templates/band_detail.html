@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ band.name }}</title>
+</head>
+<body>
+    <h1>{{ band.name }}</h1>
+
+    <p>Genre: {{ band.genre.name }}</p>
+    <p>Country: {{ band.country }}</p>
+    <p>Formed: {{ band.formed_year }}</p>
+
+    <h2>Members</h2>
+
+    {% for link in people %}
+        <p>
+            {{ link.person.name }} -
+            {{ link.role }}
+            {% if link.joined_year %}
+                joined {{ link.joined_year }}
+            {% endif %}
+        </p>
+    {% empty %}
+        <p>No members added.</p>
+    {% endfor %}
+
+    <p><a href="/api/bands/browse/">Back to bands</a></p>
+</body>
+</html>

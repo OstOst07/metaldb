@@ -48,4 +48,13 @@ class BandPerson(models.Model):
 
     def __str__(self):
         return f"{self.person.name} in {self.band.name} as {self.role}"
-    
+
+
+class Review(models.Model):
+    band = models.ForeignKey(Band, on_delete=models.CASCADE)
+    rating = models.IntegerField()
+    comment = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.band.name} - {self.rating}/5"
+

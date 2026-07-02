@@ -1,6 +1,10 @@
 from django.contrib import admin
-from .models import Band, Genre
+from .models import Band, Genre, Review
 
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("band", "rating")
+    search_fields = ("band__name",)
 
 @admin.register(Band)
 class BandAdmin(admin.ModelAdmin):

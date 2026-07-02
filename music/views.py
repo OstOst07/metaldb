@@ -424,3 +424,37 @@ def band_detail_api(request, band_id):
     }
 
     return JsonResponse(data)
+
+
+def band_detail_view(request, band_id):
+    band = get_object_or_404(Band, id=band_id)
+    people = BandPerson.objects.filter(band=band)
+
+    return render(request, "band_detail.html", {
+        "band": band,
+        "people": people
+    })
+
+@csrf_exempt
+def submit_review_api(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    band = get_object_or_404(Band, id=band_id)
+    data = json.loads(request.body)
+
+    review = Review.objects.create(
+        band=band,
+        rating=data.get("rating"),
+        comment=data.get("comment", "")
+    )
+
+    return JsonResponse({
+        "message": "Review submitted",
+        "review": {
+            "id": review.id,
+            "band": band.name,
+            "rating": review.rating,
+            "comment": review.comment
+        }
+    }, status=201)

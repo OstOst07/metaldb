@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, public_bands_view, remove_band_person_view
+from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, public_bands_view, remove_band_person_view, band_detail_view, submit_review_api
 
 urlpatterns = [
     path("login/", login_view),
@@ -24,5 +24,7 @@ urlpatterns = [
     path("bands/browse/", browse_bands_api_view),
     path("bands/", public_bands_view), 
     path("bands/<int:band_id>/", band_detail_api, name="band_detail_api"),
+    path("bands/<int:band_id>/detail/", band_detail_view, name="band_detail"),
+    path("bands/<int:band_id>/reviews/submit/", submit_review_api, name="submit_review_api"),
 ]
 
