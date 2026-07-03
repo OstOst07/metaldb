@@ -64,6 +64,18 @@
             border: 1px solid #333;
         }
 
+            /* carousel styles */
+            .carousel-wrap { position:relative; display:flex; align-items:center }
+            .carousel { display:flex; gap:12px; overflow-x:auto; scroll-behavior:smooth; padding:10px 6px; }
+            .carousel::-webkit-scrollbar{ height:8px }
+            .carousel::-webkit-scrollbar-thumb{ background:#333; border-radius:4px }
+            .mini { display:block; min-width:260px; max-width:260px; background:#0f1113; color:#fff; border-radius:8px; text-decoration:none; overflow:hidden; border:1px solid #222 }
+            .mini-poster{ height:140px; display:flex; align-items:flex-end; padding:12px; background:linear-gradient(180deg,#111428, #08101a); }
+            .mini-title{ font-weight:700 }
+            .mini-meta{ display:flex; justify-content:space-between; padding:10px 12px; color:#cfdff6; font-size:0.9rem }
+            .mini-empty{ color:#bbb; padding:18px }
+            .carousel-btn{ background:transparent; border:1px solid rgba(255,255,255,0.06); color:#fff; padding:8px 10px; border-radius:6px; cursor:pointer; margin:0 8px }
+
         input {
             padding: 12px;
             width: 70%;
@@ -111,11 +123,38 @@
 
 <main>
     <section class="card">
-        <h2>Search bands</h2>
-        <form>
-            <input type="text" placeholder="Search for bands, people or genres...">
-            <button type="submit">Search</button>
-        </form>
+        <h2>Preview — Featured bands</h2>
+        <div class="carousel-wrap">
+            <button class="carousel-btn prev" aria-label="Previous">◀</button>
+            <div class="carousel">
+                {% for band in preview_bands %}
+                    <a class="mini" href="{% url 'band_detail' band.id %}">
+                        <div class="mini-poster">
+                            <div class="mini-title">{{ band.name }}</div>
+                        </div>
+                        <div class="mini-meta">
+                            <div class="mini-year">{{ band.formed_year }}</div>
+                            <div class="mini-rating">{{ band.average_rating|default_if_none:"0.0"|floatformat:1 }} ★</div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="mini-empty">No bands to preview</div>
+                {% endfor %}
+            </div>
+            <button class="carousel-btn next" aria-label="Next">▶</button>
+        </div>
+        <script>
+            (function(){
+                const wrap = document.querySelector('.carousel-wrap');
+                if(!wrap) return;
+                const carousel = wrap.querySelector('.carousel');
+                const prev = wrap.querySelector('.carousel-btn.prev');
+                const next = wrap.querySelector('.carousel-btn.next');
+                const step = 320;
+                prev.addEventListener('click', ()=> carousel.scrollBy({left:-step, behavior:'smooth'}));
+                next.addEventListener('click', ()=> carousel.scrollBy({left:step, behavior:'smooth'}));
+            })();
+        </script>
     </section>
 
     <section class="card">
