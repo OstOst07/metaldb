@@ -22,10 +22,11 @@ urlpatterns = [
     path("bands/cast-crew/admin/", admin_cast_crew_view),
     path("persons/create-form/", create_person_form_view),
     path("bands/browse/", browse_bands_api_view),
-    path("bands/", public_bands_view), 
+    path("bands/", public_bands_view, name="bands"), 
     path("bands/<int:band_id>/", band_detail_api, name="band_detail_api"),
     path("bands/<int:band_id>/detail/", band_detail_view, name="band_detail"),
     path("bands/<int:band_id>/reviews/submit/", submit_review_api, name="submit_review_api"),
     path("bands/<int:band_id>/reviews/submit-form/", submit_review_form_view, name="submit_review_form"),
+    path("bands/<int:band_id>/detail/", band_detail_view, name="band_detail"),  
 ]
 
