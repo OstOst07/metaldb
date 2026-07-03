@@ -24,7 +24,13 @@ def login_view(request):
     return JsonResponse({"error": "Invalid credentials"}, status=401)
 
 def home(request):
-    return render(request, "home.html")
+    # show a short preview row on the homepage (top rated bands)
+    preview_bands = Band.objects.filter(is_archived=False).annotate(
+        average_rating=Avg('review__rating'),
+        review_count=Count('review__id')
+    ).order_by('-average_rating', '-review_count')[:12]
+
+    return render(request, "home.html", {"preview_bands": preview_bands})
 
 from django.contrib.auth import logout
 from django.shortcuts import redirect
@@ -372,7 +378,11 @@ def public_bands_view(request):
     country = request.GET.get("country")
     sort = request.GET.get("sort")
 
-    bands = Band.objects.filter(is_archived=False)
+    # annotate with average rating and review count for display on listing
+    bands = Band.objects.filter(is_archived=False).annotate(
+        average_rating=Avg('review__rating'),
+        review_count=Count('review__id')
+    )
 
     if search:
         bands = bands.filter(name__icontains=search)
@@ -458,3 +468,35 @@ def submit_review_api(request, band_id):
             "comment": review.comment
         }
     }, status=201)
+
+def submit_review_form_view(request, band_id):
+    if request.method == "POST":
+        band = get_object_or_404(Band, id=band_id)
+
+        try:
+            rating = int(request.POST.get("rating") or 0)
+        except (TypeError, ValueError):
+            rating = 0
+
+        comment = request.POST.get("comment", "")
+
+        Review.objects.create(
+            band=band,
+            rating=rating,
+            comment=comment,
+            user=(request.user if request.user.is_authenticated else None)
+        )
+
+        return redirect(f"/api/bands/{band.id}/detail/")
+
+
+def band_detail_view(request, band_id):
+    band = get_object_or_404(Band, id=band_id)
+    people = BandPerson.objects.filter(band=band)
+    reviews = Review.objects.filter(band=band, is_approved=True, is_hidden=False).order_by('-created_at')
+
+    return render(request, "band_detail.html", {
+        "band": band,
+        "people": people,
+        "reviews": reviews
+    })

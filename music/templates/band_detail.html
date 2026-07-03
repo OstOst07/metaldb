@@ -1,29 +1,79 @@
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>{{ band.name }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#f6f8fa; color:#222; margin:0; padding:0; }
+        .container { max-width:900px; margin:32px auto; background:white; border-radius:8px; box-shadow:0 6px 18px rgba(20,20,40,0.08); padding:28px; }
+        h1 { margin:0 0 8px 0; }
+        .meta { color:#555; margin-bottom:18px; }
+        .members { margin-bottom:22px; }
+        .back { display:inline-block; margin-top:12px; color:#0366d6; text-decoration:none }
+        .review-form { margin-top:20px; border-top:1px solid #eee; padding-top:18px; }
+        .review-input, textarea { width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; }
+        textarea { min-height:100px; resize:vertical; }
+        .btn { background:#0366d6; color:white; padding:10px 14px; border-radius:6px; border:none; cursor:pointer; }
+        .reviews { margin-top:18px; }
+        .review { background:#fafbfc; border:1px solid #eef1f6; padding:12px; border-radius:8px; margin-bottom:10px; }
+        .rating { font-weight:600; color:#333; }
+        .small { color:#666; font-size:0.9rem }
+    </style>
 </head>
 <body>
-    <h1>{{ band.name }}</h1>
+    <div class="container">
+        <h1>{{ band.name }}</h1>
 
-    <p>Genre: {{ band.genre.name }}</p>
-    <p>Country: {{ band.country }}</p>
-    <p>Formed: {{ band.formed_year }}</p>
+        <div class="meta">
+            <span>Genre: {{ band.genre.name }}</span> ·
+            <span>Country: {{ band.country }}</span> ·
+            <span>Formed: {{ band.formed_year }}</span>
+        </div>
 
-    <h2>Members</h2>
+        <section class="members">
+            <h2>Members</h2>
+            {% for link in people %}
+                <p>
+                    {{ link.person.name }} — {{ link.role }}
+                    {% if link.joined_year %}
+                        <span class="small">joined {{ link.joined_year }}</span>
+                    {% endif %}
+                </p>
+            {% empty %}
+                <p>No members added.</p>
+            {% endfor %}
+        </section>
 
-    {% for link in people %}
-        <p>
-            {{ link.person.name }} -
-            {{ link.role }}
-            {% if link.joined_year %}
-                joined {{ link.joined_year }}
-            {% endif %}
-        </p>
-    {% empty %}
-        <p>No members added.</p>
-    {% endfor %}
+        <a class="back" href="{% url 'bands' %}">← Back to bands</a>
 
-    <p><a href="/api/bands/browse/">Back to bands</a></p>
+        <section class="review-form">
+            <h2>Leave a comment</h2>
+            <form method="post" action="/api/bands/{{ band.id }}/reviews/submit-form/">
+                {% csrf_token %}
+                <label class="small">Rating (1–5)</label>
+                <input class="review-input" type="number" name="rating" min="1" max="5" required>
+                <label class="small" style="margin-top:8px;display:block">Comment</label>
+                <textarea name="comment" placeholder="Share your thoughts about the band..."></textarea>
+                <div style="margin-top:10px; text-align:right">
+                    <button class="btn" type="submit">Post comment</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="reviews">
+            <h2>Comments</h2>
+            {% for review in reviews %}
+                <article class="review">
+                    <div class="rating">Rating: {{ review.rating }} / 5</div>
+                    <div class="small">{{ review.created_at }}</div>
+                    <p style="margin-top:8px; white-space:pre-wrap">{{ review.comment|default:"(no comment)" }}</p>
+                </article>
+            {% empty %}
+                <p>No comments yet. Be the first to comment.</p>
+            {% endfor %}
+        </section>
+    </div>
 </body>
 </html>
+
