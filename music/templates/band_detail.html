@@ -27,3 +27,21 @@
     <p><a href="/api/bands/browse/">Back to bands</a></p>
 </body>
 </html>
+
+<h2>Add review</h2>
+
+<form method="post" action="/api/bands/{{ band.id }}/reviews/submit-form/">
+    {% csrf_token %}
+
+    <label>Rating:</label>
+    <input type="number" name="rating" min="1" max="5" required>
+
+    <br><br>
+
+    <label>Comment:</label>
+    <textarea name="comment"></textarea>
+
+    <br><br>
+
+    <button type="submit">Submit review</button>
+</form>

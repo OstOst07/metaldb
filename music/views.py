@@ -458,3 +458,15 @@ def submit_review_api(request, band_id):
             "comment": review.comment
         }
     }, status=201)
+
+def submit_review_form_view(request, band_id):
+    if request.method == "POST":
+        band = get_object_or_404(Band, id=band_id)
+
+        Review.objects.create(
+            band=band,
+            rating=request.POST.get("rating"),
+            comment=request.POST.get("comment", "")
+        )
+
+        return redirect(f"/api/bands/{band.id}/detail/")
