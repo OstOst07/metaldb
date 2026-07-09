@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Band, Genre, Review
+from .models import Band, Genre, Review, AuditLog
 
 @admin.register(Band)
 class BandAdmin(admin.ModelAdmin):
@@ -32,3 +32,8 @@ class ReviewAdmin(admin.ModelAdmin):
         "band__name",
         "comment",
     )
+
+@admin.register(AuditLog)
+class AuditLogAdmin(admin.ModelAdmin):
+    list_display = ("user", "action", "created_at")
+    search_fields = ("action", "description", "user__username")

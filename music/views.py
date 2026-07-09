@@ -64,7 +64,7 @@ def admin_only_view(request):
         "message": "Admin access granted"
     })
 
-from .models import Band, Genre, Person, BandPerson, Review
+from .models import AuditLog, Band, Genre, Person, BandPerson, Review
 
 @csrf_exempt
 def create_band_view(request):
@@ -457,6 +457,12 @@ def submit_review_api(request, band_id):
         band=band,
         rating=data.get("rating"),
         comment=data.get("comment", "")
+    )
+
+    AuditLog.objects.create(
+        user=request.user if request.user.is_authenticated else None,
+        action="SUBMIT_REVIEW",
+        description=f"Review submitted for band {band.name}"
     )
 
     return JsonResponse({
