@@ -331,6 +331,7 @@ def create_person_form_view(request):
 
     return render(request, "create_person.html")
 
+
 def browse_bands_api_view(request):
     search = request.GET.get("search")
 
@@ -338,24 +339,6 @@ def browse_bands_api_view(request):
 
     if search:
         bands = bands.filter(name__icontains=search)
-
-    data = []
-
-    for band in bands:
-        data.append({
-            "id": band.id,
-            "name": band.name,
-            "genre": band.genre.name,
-            "formed_year": band.formed_year,
-            "country": band.country
-        })
-
-    return JsonResponse({
-        "bands": data
-    })
-
-def browse_bands_api_view(request):
-    bands = Band.objects.filter(is_archived=False)
 
     data = []
 
@@ -506,3 +489,45 @@ def band_detail_view(request, band_id):
         "people": people,
         "reviews": reviews
     })
+
+
+@csrf_exempt
+def edit_review_view(request, review_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    review = get_object_or_404(Review, id=review_id)
+
+    # only the review owner may edit
+    if not request.user.is_authenticated or review.user_id != request.user.id:
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
+    try:
+        rating = int(request.POST.get("rating") or 0)
+    except (TypeError, ValueError):
+        rating = review.rating
+
+    comment = request.POST.get("comment", review.comment)
+
+    review.rating = rating
+    review.comment = comment
+    review.save()
+
+    return redirect(f"/api/bands/{review.band.id}/detail/")
+
+
+@csrf_exempt
+def delete_review_view(request, review_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    review = get_object_or_404(Review, id=review_id)
+
+    # only the review owner may delete
+    if not request.user.is_authenticated or review.user_id != request.user.id:
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
+    band_id = review.band.id
+    review.delete()
+
+    return redirect(f"/api/bands/{band_id}/detail/")
