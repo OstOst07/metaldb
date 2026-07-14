@@ -637,3 +637,55 @@ class ReviewEditDeleteIntegrationTests(TestCase):
         self.assertTrue(
             Review.objects.filter(id=self.review.id).exists()
         )
+
+class ReviewSubmissionIntegrationTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+
+        self.genre = Genre.objects.create(name="Heavy Metal")
+
+        self.band = Band.objects.create(
+            name="Metallica",
+            genre=self.genre,
+            formed_year=1981,
+            country="USA"
+        )
+
+    def test_submit_review_api(self):
+        response = self.client.post(
+            f"/api/bands/{self.band.id}/reviews/submit/",
+            data='{"rating":5,"comment":"Great band"}',
+            content_type="application/json"
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        review = Review.objects.get(band=self.band)
+
+        self.assertEqual(review.rating, 5)
+        self.assertEqual(review.comment, "Great band")
+
+    def test_submit_review_form(self):
+        response = self.client.post(
+            f"/api/bands/{self.band.id}/reviews/submit-form/",
+            data={
+                "rating": 4,
+                "comment": "Very good"
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        review = Review.objects.get(band=self.band)
+
+        self.assertEqual(review.rating, 4)
+        self.assertEqual(review.comment, "Very good")
+
+    def test_submit_review_to_missing_band_returns_404(self):
+        response = self.client.post(
+            "/api/bands/99999/reviews/submit/",
+            data='{"rating":5,"comment":"Test"}',
+            content_type="application/json"
+        )
+
+        self.assertEqual(response.status_code, 404)

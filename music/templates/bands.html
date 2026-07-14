@@ -1,65 +1,307 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Bands</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Browse Bands</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial; background:#0b1020; color:#e6eef8; margin:0; }
-        .wrap { max-width:1100px; margin:28px auto; padding:18px; }
-        header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px }
-        header h1 { margin:0; font-size:1.6rem }
-        .search { display:flex; gap:8px; }
-        .search input, .search select { padding:8px 10px; border-radius:6px; border:1px solid #223; background:#071026; color:#e6eef8 }
-        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:18px; }
-        .card { background:#071021; border-radius:8px; overflow:hidden; box-shadow:0 8px 24px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03); }
-        .poster { background:linear-gradient(135deg,#1b2a4a,#0b1326); height:280px; display:flex; align-items:flex-end; padding:12px; color:#fff }
-        .poster .title { font-weight:700; font-size:1.05rem }
-        .meta { padding:12px; color:#cfe3ff }
-        .rating { font-weight:700; color:#ffd54a }
-        a.card-link { color:inherit; text-decoration:none }
-        .small { color:#98b0d6; font-size:0.85rem }
-        @media (max-width:600px){ .poster{height:180px} }
+        :root {
+            color-scheme: dark;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top left, rgba(88, 166, 255, 0.12), transparent 22%),
+                        radial-gradient(circle at bottom right, rgba(245, 197, 24, 0.12), transparent 20%),
+                        linear-gradient(180deg, #070a12 0%, #0d1117 100%);
+            color: #e5ebf6;
+        }
+
+        .container {
+            width: min(1140px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 28px 0 42px;
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.1rem, 2.7vw, 2.8rem);
+            letter-spacing: -0.04em;
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: #92a2c6;
+            font-size: 0.98rem;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e9f0ff;
+            padding: 14px 16px;
+            font-size: 0.98rem;
+        }
+
+        input:focus,
+        select:focus,
+        button:focus {
+            outline: none;
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 4px rgba(56, 139, 253, 0.16);
+        }
+
+        button {
+            background: #f5c518;
+            color: #09090a;
+            border-color: transparent;
+            cursor: pointer;
+            min-width: 120px;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            background: #ebae0f;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: rgba(7, 12, 19, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+            border-color: rgba(245, 197, 24, 0.2);
+        }
+
+        .poster {
+            min-height: 220px;
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.12), rgba(245, 197, 24, 0.12));
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .info {
+            padding: 22px 22px 26px;
+        }
+
+        .info h2 {
+            margin: 0 0 12px;
+            font-size: 1.25rem;
+            color: #eef4ff;
+        }
+
+        .info p {
+            margin: 9px 0;
+            color: #bbc7da;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .rating {
+            color: #f5c518;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(19, 27, 44, 0.92);
+            color: #dbe9ff;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.9rem;
+            margin-top: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin-top: 34px;
+            color: #94a5c4;
+            font-size: 0.95rem;
+        }
+
+        .pagination a {
+            color: #58a6ff;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .pagination a:hover {
+            color: #8ac8ff;
+        }
+
+        .footer-link {
+            color: #58a6ff;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 840px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
+
 </head>
 <body>
-    <div class="wrap">
-        <header>
-            <h1>Browse Bands</h1>
-            <form class="search" method="get">
-                <input name="search" placeholder="Search band" value="{{ request.GET.search }}">
-                <select name="sort">
-                    <option value="">Sort</option>
-                    <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name</option>
-                    <option value="year" {% if request.GET.sort == 'year' %}selected{% endif %}>Formed</option>
-                </select>
-                <button type="submit">Go</button>
-            </form>
-        </header>
 
-        <main>
-            <div class="grid">
-                {% for band in bands %}
-                    <a class="card-link" href="{% url 'band_detail' band.id %}">
-                        <article class="card">
-                            <div class="poster">
-                                <div>
-                                    <div class="title">{{ band.name }}</div>
-                                    <div class="small">{{ band.formed_year }} • {{ band.genre.name }}</div>
-                                </div>
-                            </div>
-                            <div class="meta">
-                                <div class="rating">{{ band.average_rating|default_if_none:"0.0"|floatformat:1 }} ★</div>
-                                <div class="small">{{ band.review_count }} reviews</div>
-                            </div>
-                        </article>
-                    </a>
-                {% empty %}
-                    <p style="color:#aac0e8">No bands found.</p>
-                {% endfor %}
-            </div>
-        </main>
+<div class="container">
 
-        <p style="margin-top:18px"><a href="/" style="color:#7fb3ff">Back home</a></p>
+<h1>Browse Bands</h1>
+
+<form method="get">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search band"
+        value="{{ request.GET.search }}">
+
+    <input
+        type="text"
+        name="genre"
+        placeholder="Genre"
+        value="{{ request.GET.genre }}">
+
+    <input
+        type="text"
+        name="country"
+        placeholder="Country"
+        value="{{ request.GET.country }}">
+
+    <select name="sort">
+        <option value="">Sort by</option>
+
+        <option value="name"
+        {% if request.GET.sort == "name" %}selected{% endif %}>
+        Name
+        </option>
+
+        <option value="year"
+        {% if request.GET.sort == "year" %}selected{% endif %}>
+        Formed year
+        </option>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+</form>
+
+<div class="grid">
+
+{% for band in bands %}
+
+<a class="card" href="{% url 'band_detail' band.id %}">
+
+    <div class="poster">
+        🎸
     </div>
+
+    <div class="info">
+
+        <h2>{{ band.name }}</h2>
+
+        <p><strong>Genre:</strong> {{ band.genre.name }}</p>
+
+        <p><strong>Location:</strong> {{ band.country }}</p>
+
+        <p><strong>Formed:</strong> {{ band.formed_year }}</p>
+
+        <p class="rating">
+            ★ {{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}
+        </p>
+
+        <p>{{ band.review_count }} reviews</p>
+
+    </div>
+
+</a>
+
+{% empty %}
+
+<p>No bands found.</p>
+
+{% endfor %}
+
+</div>
+
+<div class="pagination">
+
+{% if bands.has_previous %}
+<a href="?page={{ bands.previous_page_number }}">← Previous</a>
+{% endif %}
+
+<span>Page {{ bands.number }} of {{ bands.paginator.num_pages }}</span>
+
+{% if bands.has_next %}
+<a href="?page={{ bands.next_page_number }}">Next →</a>
+{% endif %}
+
+</div>
+
+<br>
+
+<a class="footer-link" href="/">Back home</a>
+
+</div>
+
 </body>
 </html>

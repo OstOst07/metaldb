@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Avg, Count
 import json
+from django.core.paginator import Paginator
 
 
 @csrf_exempt
@@ -109,21 +110,30 @@ def create_band_form_view(request):
     if not request.user.groups.filter(name="Admin").exists():
         return JsonResponse({"error": "Admin role required"}, status=403)
 
+    genres = Genre.objects.order_by("name").all()
+    error = None
+
     if request.method == "POST":
-        genre, created = Genre.objects.get_or_create(
-            name=request.POST.get("genre")
-        )
+        selected_genre = request.POST.get("genre", "") or ""
+        new_genre = request.POST.get("new_genre", "") or ""
+        genre_name = new_genre.strip() if new_genre.strip() else selected_genre.strip()
 
-        Band.objects.create(
-            name=request.POST.get("name"),
-            genre=genre,
-            formed_year=request.POST.get("formed_year") or None,
-            country=request.POST.get("country", "")
-        )
+        if not genre_name:
+            error = "Please choose an existing genre or enter a new one."
+        else:
+            genre, created = Genre.objects.get_or_create(name=genre_name)
+            Band.objects.create(
+                name=request.POST.get("name"),
+                genre=genre,
+                formed_year=request.POST.get("formed_year") or None,
+                country=request.POST.get("country", "")
+            )
+            return redirect("/api/bands/admin/")
 
-        return redirect("/api/bands/admin/")
-
-    return render(request, "create_band.html")
+    return render(request, "create_band.html", {
+        "genres": genres,
+        "error": error
+    })
 
 def edit_band_view(request, band_id):
     band = Band.objects.get(id=band_id)
@@ -380,6 +390,10 @@ def public_bands_view(request):
         bands = bands.order_by("name")
     elif sort == "year":
         bands = bands.order_by("formed_year")
+
+    paginator = Paginator(bands, 10)
+    page = request.GET.get("page")
+    bands = paginator.get_page(page)
 
     return render(request, "bands.html", {
         "bands": bands

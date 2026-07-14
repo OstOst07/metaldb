@@ -21,8 +21,9 @@
             {% endfor %}
         </select><br><br>
 
-        <label>Country:</label><br>
-        <input type="text" name="country" value="{{ band.country }}"><br><br>
+        <label>Location:</label><br>
+        <input type="text" name="country" value="{{ band.country }}" placeholder="New York, US"><br><br>
+        <small>Use full location like “City, Country”.</small><br><br>
 
         <button type="submit">Save changes</button>
     </form>
