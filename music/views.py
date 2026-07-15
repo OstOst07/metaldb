@@ -31,7 +31,18 @@ def home(request):
         review_count=Count('review__id')
     ).order_by('-average_rating', '-review_count')[:12]
 
-    return render(request, "home.html", {"preview_bands": preview_bands})
+    featured_band = None
+    for band in preview_bands:
+        if band.audio_url or band.album_cover_url:
+            featured_band = band
+            break
+    if not featured_band and preview_bands:
+        featured_band = preview_bands[0]
+
+    return render(request, "home.html", {
+        "preview_bands": preview_bands,
+        "featured_band": featured_band,
+    })
 
 from django.contrib.auth import logout
 from django.shortcuts import redirect
@@ -88,7 +99,10 @@ def create_band_view(request):
         name=data.get("name"),
         genre=genre,
         formed_year=data.get("formed_year"),
-        country=data.get("country", "")
+        country=data.get("country", ""),
+        image_url=data.get("image_url", ""),
+        album_cover_url=data.get("album_cover_url", ""),
+        audio_url=data.get("audio_url", "")
     )
 
     return JsonResponse({
@@ -98,7 +112,10 @@ def create_band_view(request):
             "name": band.name,
             "genre": band.genre.name,
             "formed_year": band.formed_year,
-            "country": band.country
+            "country": band.country,
+            "image_url": band.image_url,
+            "album_cover_url": band.album_cover_url,
+            "audio_url": band.audio_url
         }
     }, status=201)
 
@@ -126,7 +143,10 @@ def create_band_form_view(request):
                 name=request.POST.get("name"),
                 genre=genre,
                 formed_year=request.POST.get("formed_year") or None,
-                country=request.POST.get("country", "")
+                country=request.POST.get("country", ""),
+                image_url=request.POST.get("image_url", "").strip(),
+                album_cover_url=request.POST.get("album_cover_url", "").strip(),
+                audio_url=request.POST.get("audio_url", "").strip()
             )
             return redirect("/api/bands/admin/")
 
@@ -142,6 +162,9 @@ def edit_band_view(request, band_id):
         band.name = request.POST.get("name", band.name)
         band.country = request.POST.get("country", band.country)
         band.genre = Genre.objects.get(id=request.POST.get("genre"))
+        band.image_url = request.POST.get("image_url", band.image_url).strip()
+        band.album_cover_url = request.POST.get("album_cover_url", band.album_cover_url).strip()
+        band.audio_url = request.POST.get("audio_url", band.audio_url).strip()
         band.save()
 
         return redirect("/api/bands/admin/")
@@ -371,11 +394,7 @@ def public_bands_view(request):
     country = request.GET.get("country")
     sort = request.GET.get("sort")
 
-    # annotate with average rating and review count for display on listing
-    bands = Band.objects.filter(is_archived=False).annotate(
-        average_rating=Avg('review__rating'),
-        review_count=Count('review__id')
-    )
+    bands = Band.objects.filter(is_archived=False)
 
     if search:
         bands = bands.filter(name__icontains=search)
@@ -431,16 +450,6 @@ def band_detail_api(request, band_id):
     }
 
     return JsonResponse(data)
-
-
-def band_detail_view(request, band_id):
-    band = get_object_or_404(Band, id=band_id)
-    people = BandPerson.objects.filter(band=band)
-
-    return render(request, "band_detail.html", {
-        "band": band,
-        "people": people
-    })
 
 @csrf_exempt
 def submit_review_api(request, band_id):

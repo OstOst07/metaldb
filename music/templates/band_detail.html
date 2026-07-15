@@ -17,10 +17,10 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: radial-gradient(circle at top left, rgba(88, 166, 255, 0.12), transparent 20%),
-                        radial-gradient(circle at bottom right, rgba(245, 197, 24, 0.15), transparent 18%),
-                        linear-gradient(180deg, #070b11 0%, #090d12 55%, #05080d 100%);
-            color: #f2f7ff;
+            background: radial-gradient(circle at top left, rgba(128, 50, 158, 0.14), transparent 20%),
+                        radial-gradient(circle at bottom right, rgba(92, 21, 109, 0.16), transparent 18%),
+                        linear-gradient(180deg, #050206 0%, #09020c 55%, #040206 100%);
+            color: #f6f0ff;
         }
 
         .container {
@@ -30,11 +30,30 @@
         }
 
         .detail-card {
-            background: rgba(7, 11, 18, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(11, 7, 16, 0.95);
+            border: 1px solid rgba(171, 73, 204, 0.2);
             border-radius: 28px;
-            box-shadow: 0 35px 100px rgba(0, 0, 0, 0.32);
+            box-shadow: 0 35px 100px rgba(80, 0, 90, 0.35);
             overflow: hidden;
+        }
+
+        .detail-banner {
+            position: relative;
+            min-height: 180px;
+            max-height: 240px;
+            overflow: hidden;
+            border-radius: 24px;
+            margin-bottom: 24px;
+            background: radial-gradient(circle at 20% 30%, rgba(105, 28, 162, 0.16), transparent 35%), rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(183, 83, 207, 0.16);
+        }
+
+        .detail-banner img,
+        .detail-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .detail-header {
@@ -47,12 +66,14 @@
 
         .title-block h1 {
             margin: 0;
+            font-family: Georgia, 'Times New Roman', serif;
             font-size: clamp(2.5rem, 4vw, 3.4rem);
             letter-spacing: -0.05em;
+            color: #f5e8ff;
         }
 
         .meta {
-            color: #94a5c2;
+            color: #c9b7e3;
             font-size: 0.95rem;
             display: flex;
             flex-wrap: wrap;
@@ -65,11 +86,11 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(142, 52, 184, 0.14);
+            border: 1px solid rgba(196, 90, 210, 0.22);
             border-radius: 999px;
             padding: 11px 14px;
-            color: #e9eff8;
+            color: #f3e7ff;
             font-size: 0.95rem;
             font-weight: 700;
         }
@@ -78,7 +99,7 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            color: #58a6ff;
+            color: #e9d7ff;
             text-decoration: none;
             font-weight: 700;
             white-space: nowrap;
@@ -94,8 +115,8 @@
         .members,
         .review-form,
         .reviews {
-            background: rgba(8, 13, 22, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(12, 8, 18, 0.95);
+            border: 1px solid rgba(168, 74, 210, 0.16);
             border-radius: 24px;
             padding: 26px;
         }
@@ -116,8 +137,8 @@
         }
 
         .member-card {
-            background: rgba(1, 6, 13, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(5, 3, 12, 0.95);
+            border: 1px solid rgba(184, 82, 222, 0.18);
             border-radius: 18px;
             padding: 20px;
             transition: transform 0.22s ease, box-shadow 0.22s ease;
@@ -247,7 +268,12 @@
     <div class="container">
         <div class="detail-header">
             <div>
-                <h1>{{ band.name }}</h1>
+                <div class="detail-banner">
+                    {% if band.image_url %}
+                        <img src="{{ band.image_url }}" alt="{{ band.name }}" class="detail-image">
+                    {% endif %}
+                    <h1>{{ band.name }}</h1>
+                </div>
                 <div class="meta">
                     <span>{{ band.formed_year }}</span>
                     <span>•</span>

@@ -25,6 +25,15 @@
         <input type="text" name="country" value="{{ band.country }}" placeholder="New York, US"><br><br>
         <small>Use full location like “City, Country”.</small><br><br>
 
+        <label>Band image URL:</label><br>
+        <input type="url" name="image_url" value="{{ band.image_url }}" placeholder="https://example.com/image.jpg"><br><br>
+
+        <label>Album cover URL:</label><br>
+        <input type="url" name="album_cover_url" value="{{ band.album_cover_url }}" placeholder="https://example.com/album-cover.jpg"><br><br>
+
+        <label>Audio URL (MP3 or Spotify link):</label><br>
+        <input type="url" name="audio_url" value="{{ band.audio_url }}" placeholder="https://open.spotify.com/track/... or https://example.com/track.mp3"><br><br>
+
         <button type="submit">Save changes</button>
     </form>
 

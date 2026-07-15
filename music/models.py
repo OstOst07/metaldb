@@ -1,3 +1,5 @@
+import urllib.parse
+
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -15,10 +17,32 @@ class Band(models.Model):
     genre = models.ForeignKey(Genre, on_delete=models.CASCADE)
     formed_year = models.IntegerField(null=True, blank=True)
     country = models.CharField(max_length=100, blank=True)
+    image_url = models.URLField(max_length=500, blank=True, default="")
+    album_cover_url = models.URLField(max_length=500, blank=True, default="")
+    audio_url = models.URLField(max_length=500, blank=True, default="")
     is_archived = models.BooleanField(default=False)
 
     def __str__(self):
         return self.name
+
+    def spotify_embed_url(self):
+        if not self.audio_url:
+            return ""
+
+        parsed = urllib.parse.urlparse(self.audio_url)
+        if "spotify.com" not in parsed.netloc:
+            return ""
+
+        if parsed.path.startswith("/track/") or parsed.path.startswith("/album/") or parsed.path.startswith("/playlist/") or parsed.path.startswith("/episode/"):
+            path = parsed.path.lstrip("/")
+            return f"https://open.spotify.com/embed/{path}"
+
+        # support URLs with query strings like ?si=...
+        path = parsed.path.strip("/")
+        if path.startswith("track/") or path.startswith("album/") or path.startswith("playlist/") or path.startswith("episode/"):
+            return f"https://open.spotify.com/embed/{path}"
+
+        return ""
 
 
 class BandMember(models.Model):
