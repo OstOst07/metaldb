@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, public_bands_view, remove_band_person_view, band_detail_view, submit_review_api, submit_review_form_view, edit_review_view, delete_review_view
+from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, person_detail_view, public_bands_view, remove_band_person_view, band_detail_view, submit_review_api, submit_review_form_view, edit_review_view, delete_review_view
 
 urlpatterns = [
     path("login/", login_view),
@@ -30,5 +30,8 @@ urlpatterns = [
     path("bands/<int:band_id>/detail/", band_detail_view, name="band_detail"),  
     path("reviews/<int:review_id>/edit/", edit_review_view, name="edit_review"),
     path("reviews/<int:review_id>/delete/", delete_review_view, name="delete_review"),
+    path("reviews/<int:review_id>/edit/", edit_review_view, name="edit_review"),
+    path("reviews/<int:review_id>/delete/", delete_review_view, name="delete_review"),
+    path("persons/<int:person_id>/", person_detail_view, name="person_detail"),
 ]
 

@@ -1,50 +1,244 @@
 ﻿<!DOCTYPE html>
 <html>
 <head>
-    <title>Create Person</title>
+    <title>Create Artist Profile</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        body { margin:0; min-height:100vh; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#08101d; color:#eef2ff; }
-        .page { max-width:760px; margin:0 auto; padding:28px; }
-        .panel { background:#0f172a; border:1px solid rgba(148,163,184,0.12); border-radius:22px; box-shadow:0 20px 45px rgba(8,16,35,0.25); padding:28px; }
-        h1 { margin:0 0 10px; font-size:2rem; }
-        p.subtitle { margin:0 0 24px; color:#94a3b8; }
-        label { display:block; margin-top:18px; color:#cbd5e1; font-weight:600; }
-        input, textarea { width:100%; margin-top:8px; padding:14px 16px; border-radius:14px; border:1px solid rgba(148,163,184,0.18); background:#111827; color:#eef2ff; font-size:1rem; }
-        textarea { min-height:140px; resize:vertical; }
-        .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
-        .btn, button { border:0; border-radius:999px; padding:12px 18px; color:white; background:#4f46e5; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-        .btn:hover, button:hover { background:#4338ca; }
-        .secondary { background:rgba(148,163,184,0.12); color:#e2e8f0; }
-        a.secondary:hover { background:rgba(148,163,184,0.2); }
+        :root {
+            color-scheme: dark;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top left, rgba(143, 75, 186, 0.16), transparent 18%),
+                        radial-gradient(circle at bottom right, rgba(63, 19, 95, 0.16), transparent 20%),
+                        linear-gradient(180deg, #07040d 0%, #090512 100%);
+            color: #eef2ff;
+        }
+
+        .page {
+            width: min(1040px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0 48px;
+        }
+
+        .hero {
+            display: grid;
+            gap: 28px;
+            padding: 32px;
+            background: rgba(14, 11, 24, 0.95);
+            border: 1px solid rgba(167, 80, 209, 0.2);
+            border-radius: 32px;
+            box-shadow: 0 28px 80px rgba(35, 12, 75, 0.28);
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2.3rem, 3.4vw, 3.2rem);
+            line-height: 1.02;
+            letter-spacing: -0.04em;
+            color: #f8ecff;
+            text-shadow: 0 0 24px rgba(164, 75, 203, 0.18);
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 760px;
+            color: #c9bfe6;
+            line-height: 1.75;
+            font-size: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .panel {
+            background: rgba(15, 22, 40, 0.95);
+            border: 1px solid rgba(163, 71, 209, 0.18);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 20px 48px rgba(22, 9, 40, 0.24);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #d5c8ff;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 16px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(165, 84, 216, 0.18);
+            background: rgba(10, 11, 22, 0.9);
+            color: #f3e9ff;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: rgba(201, 108, 236, 0.3);
+            box-shadow: 0 0 0 4px rgba(163, 78, 213, 0.12);
+        }
+
+        textarea {
+            min-height: 170px;
+            resize: vertical;
+        }
+
+        .preview {
+            display: grid;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .preview-card {
+            background: rgba(22, 11, 38, 0.88);
+            border: 1px solid rgba(160, 74, 212, 0.16);
+            border-radius: 26px;
+            overflow: hidden;
+        }
+
+        .preview-image {
+            min-height: 240px;
+            background: linear-gradient(180deg, rgba(128, 56, 196, 0.18), rgba(14, 8, 30, 0.95));
+            display: grid;
+            place-items: center;
+            color: #e7d8ff;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .preview-body {
+            padding: 22px;
+        }
+
+        .preview-body h2 {
+            margin: 0 0 10px;
+            font-size: 1.4rem;
+            color: #f7ebff;
+        }
+
+        .preview-body p {
+            margin: 8px 0;
+            color: #c7bfe8;
+            line-height: 1.7;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .btn,
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 14px 22px;
+            font-weight: 700;
+            color: white;
+            background: #8b5cf6;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+
+        .btn:hover,
+        button:hover {
+            transform: translateY(-1px);
+            background: #7c3aed;
+        }
+
+        .secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e9e0ff;
+        }
+
+        .secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        @media (max-width: 860px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="page">
-        <div class="panel">
-            <h1>Create Person</h1>
-            <p class="subtitle">Add a new person to the MetalDB roster.</p>
+        <section class="hero">
+            <div>
+                <h1>Create Artist Profile</h1>
+                <p>Build a new artist profile with image, biography, and origin details. This page matches the dark, goth-inspired styling used across the MetalDB site.</p>
+            </div>
+            <div class="preview-card">
+                <div class="preview-image">Artist profile preview will appear here once created.</div>
+                <div class="preview-body">
+                    <h2>Artist name</h2>
+                    <p>Country · Birth year</p>
+                    <p>Short biography and creative notes will show up in this profile card.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
             <form method="post">
                 {% csrf_token %}
+                <div class="form-grid">
+                    <div>
+                        <label for="id_name">Name</label>
+                        <input id="id_name" type="text" name="name" placeholder="Artist name" required>
+                    </div>
 
-                <label for="id_name">Name</label>
-                <input id="id_name" type="text" name="name" placeholder="Artist name" required>
+                    <div>
+                        <label for="id_birth_year">Birth year</label>
+                        <input id="id_birth_year" type="number" name="birth_year" placeholder="1980">
+                    </div>
 
-                <label for="id_birth_year">Birth year</label>
-                <input id="id_birth_year" type="number" name="birth_year" placeholder="1980">
+                    <div>
+                        <label for="id_country">Country</label>
+                        <input id="id_country" type="text" name="country" placeholder="Country">
+                    </div>
 
-                <label for="id_country">Country</label>
-                <input id="id_country" type="text" name="country" placeholder="Country">
+                    <div>
+                        <label for="id_image_url">Image URL</label>
+                        <input id="id_image_url" type="url" name="image_url" placeholder="https://example.com/photo.jpg">
+                    </div>
 
-                <label for="id_bio">Bio</label>
-                <textarea id="id_bio" name="bio" placeholder="Short biography..."></textarea>
+                    <div class="full">
+                        <label for="id_bio">Bio</label>
+                        <textarea id="id_bio" name="bio" placeholder="Short biography..."></textarea>
+                    </div>
+                </div>
 
                 <div class="actions">
-                    <button type="submit">Create Person</button>
+                    <button type="submit">Save Profile</button>
                     <a class="btn secondary" href="/api/persons/admin/">Back to people</a>
                 </div>
             </form>
-        </div>
+        </section>
     </div>
 </body>
 </html>

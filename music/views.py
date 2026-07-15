@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Avg, Count
 import json
+from django.shortcuts import get_object_or_404, render
 from django.core.paginator import Paginator
 
 
@@ -265,6 +266,7 @@ def create_person_view(request):
         name=data.get("name"),
         birth_year=data.get("birth_year"),
         country=data.get("country", ""),
+        image_url=data.get("image_url", ""),
         bio=data.get("bio", "")
     )
 
@@ -275,6 +277,7 @@ def create_person_view(request):
             "name": person.name,
             "birth_year": person.birth_year,
             "country": person.country,
+            "image_url": person.image_url,
             "bio": person.bio
         }
     }, status=201)
@@ -357,6 +360,7 @@ def create_person_form_view(request):
             name=request.POST.get("name"),
             birth_year=request.POST.get("birth_year") or None,
             country=request.POST.get("country", ""),
+            image_url=request.POST.get("image_url", "").strip(),
             bio=request.POST.get("bio", "")
         )
 
@@ -366,12 +370,32 @@ def create_person_form_view(request):
 
 
 def browse_bands_api_view(request):
+   from django.http import JsonResponse
+from .models import Band
+
+
+def browse_bands_api_view(request):
     search = request.GET.get("search")
+    genre = request.GET.get("genre")
+    country = request.GET.get("country")
+    sort = request.GET.get("sort")
 
     bands = Band.objects.filter(is_archived=False)
 
     if search:
         bands = bands.filter(name__icontains=search)
+
+    if genre:
+        bands = bands.filter(genre__name__icontains=genre)
+
+    if country:
+        bands = bands.filter(country__icontains=country)
+
+    if sort == "name":
+        bands = bands.order_by("name")
+
+    elif sort == "year":
+        bands = bands.order_by("formed_year")
 
     data = []
 
@@ -380,13 +404,11 @@ def browse_bands_api_view(request):
             "id": band.id,
             "name": band.name,
             "genre": band.genre.name,
-            "formed_year": band.formed_year,
-            "country": band.country
+            "country": band.country,
+            "formed_year": band.formed_year
         })
 
-    return JsonResponse({
-        "bands": data
-    })
+    return JsonResponse({"bands": data})
 
 def public_bands_view(request):
     search = request.GET.get("search")
@@ -554,3 +576,11 @@ def delete_review_view(request, review_id):
     review.delete()
 
     return redirect(f"/api/bands/{band_id}/detail/")
+
+
+def person_detail_view(request, person_id):
+    person = get_object_or_404(Person, id=person_id)
+
+    return render(request, "person_detail.html", {
+        "person": person
+    })

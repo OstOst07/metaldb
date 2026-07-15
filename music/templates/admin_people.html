@@ -20,7 +20,20 @@
         .btn, button { display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:999px; padding:12px 18px; text-decoration:none; color:white; background:#3366ff; cursor:pointer; transition:transform .15s ease, background .15s ease; }
         .btn:hover, button:hover { background:#2b5be3; transform:translateY(-1px); }
         .card { background:#0f172a; border:1px solid rgba(100, 116, 139, 0.16); border-radius:20px; padding:20px; box-shadow:0 18px 50px rgba(8,16,35,0.16); }
-        .table-wrap { overflow-x:auto; }
+        .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:24px; }
+        .person-card { background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(164, 80, 195, 0.18); border-radius: 24px; overflow:hidden; box-shadow:0 18px 50px rgba(16, 8, 40, 0.22); }
+        .poster { min-height: 180px; display:grid; place-items:center; background: linear-gradient(135deg, rgba(116, 55, 182, 0.14), rgba(38, 10, 36, 0.9)); }
+        .poster img { width: 100%; height: 100%; object-fit: cover; display:block; }
+        .poster span { font-size: 2rem; font-weight: 800; color: rgba(255,255,255,0.82); }
+        .info { padding:20px; }
+        .info h2 { margin:0 0 10px; font-size:1.35rem; color:#f8ebff; }
+        .meta { margin:0 0 18px; color:#9ca3d1; font-size:0.95rem; }
+        .info p { margin:0 0 18px; color:#d3c9ee; line-height:1.7; }
+        .actions-row { display:flex; justify-content:flex-end; }
+        .delete-btn { background:#ef4444; border:none; border-radius:999px; color:white; padding:10px 16px; cursor:pointer; }
+        .delete-btn:hover { background:#dc2626; }
+        .empty-state-card { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(164, 80, 195, 0.18); border-radius: 24px; padding: 36px; text-align:center; color:#9ca3d1; }
+        .table-wrap { display:none; }
         table { width:100%; border-collapse:separate; border-spacing:0; min-width:720px; }
         th, td { padding:16px 18px; text-align:left; }
         thead th { font-weight:700; color:#cbd5e1; border-bottom:1px solid rgba(148,163,184,0.15); }
@@ -29,9 +42,6 @@
         td { color:#e2e8f0; vertical-align:top; }
         td.bio { max-width:360px; color:#cbd5e1; }
         td.actions { white-space:nowrap; }
-        .delete-btn { background:#ef4444; }
-        .delete-btn:hover { background:#dc2626; }
-        .empty-state { padding:40px 0; color:#94a3b8; text-align:center; }
         .back { display:inline-block; margin-top:18px; color:#93c5fd; }
         @media (max-width:760px) {
             th, td { padding:12px 12px; }
@@ -44,7 +54,7 @@
         <header>
             <div class="title">
                 <h1>People</h1>
-                <p class="subtitle">Manage artists, crew, and band members in one clean list.</p>
+                <p class="subtitle">Manage artists, crew, and band members with cards for each profile.</p>
             </div>
             <div class="actions">
                 <a class="btn" href="/api/persons/create-form/">Create Person</a>
@@ -52,43 +62,36 @@
             </div>
         </header>
 
-        <section class="card">
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Birth year</th>
-                            <th>Country</th>
-                            <th>Bio</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for person in people %}
-                        <tr>
-                            <td>{{ person.id }}</td>
-                            <td>{{ person.name }}</td>
-                            <td>{{ person.birth_year|default:'—' }}</td>
-                            <td>{{ person.country|default:'—' }}</td>
-                            <td class="bio">{{ person.bio|default:'No biography provided.' }}</td>
-                            <td class="actions">
-                                <form method="post" action="/api/persons/delete/{{ person.id }}/" style="display:inline-block; margin:0;">
-                                    {% csrf_token %}
-                                    <button type="submit" class="delete-btn">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="6" class="empty-state">Ingen personer funnet. Opprett en ny person for å komme i gang.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+        {% if people %}
+        <section class="grid">
+            {% for person in people %}
+            <article class="person-card">
+                <div class="poster">
+                    {% if person.image_url %}
+                    <img src="{{ person.image_url }}" alt="{{ person.name }}">
+                    {% else %}
+                    <span>{{ person.name|slice:":2" }}</span>
+                    {% endif %}
+                </div>
+                <div class="info">
+                    <h2>{{ person.name }}</h2>
+                    <p class="meta">{{ person.birth_year|default:'Unknown' }} · {{ person.country|default:'Unknown' }}</p>
+                    <p>{{ person.bio|default:'No biography provided.' }}</p>
+                    <div class="actions-row">
+                        <form method="post" action="/api/persons/delete/{{ person.id }}/">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
         </section>
+        {% else %}
+        <section class="empty-state-card">
+            <p>Ingen personer funnet. Opprett en ny person for å komme i gang.</p>
+        </section>
+        {% endif %}
     </div>
 </body>
 </html>
