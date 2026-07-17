@@ -40,7 +40,29 @@
             align-items: center;
             justify-content: space-between;
             gap: 18px;
+            position: relative;
         }
+
+        .header-nav {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .header-nav .nav-link {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(148, 64, 156, 0.08);
+            color: #f3e7ff;
+            text-decoration: none;
+            font-weight: 700;
+            border: 1px solid rgba(167, 75, 172, 0.12);
+        }
+        .header-nav .nav-link:hover { background: rgba(148,64,156,0.14); }
 
         .brand {
             display: flex;
@@ -541,14 +563,27 @@
 <body>
 
 <header>
-    <div class="header-inner">
+        <div class="header-inner">
+            <nav class="header-nav">
+                <a class="nav-link" href="/api/bands/">Bands</a>
+                <a class="nav-link" href="/api/persons/">People</a>
+                {% if user.is_staff %}
+                    <a class="nav-link" href="/api/bands/cast-crew/admin/">Members</a>
+                    <a class="nav-link" href="/api/persons/create-form/">Add Person</a>
+                {% endif %}
+            </nav>
         <div class="header-title">
             <h1>🤘 MetalDB</h1>
             <p>Metal Music</p>
         </div>
         <div class="header-actions">
-            <a class="btn" href="/admin/login/">Login</a>
-            <a class="btn" href="/api/logout/">Logout</a>
+            {% if user.is_authenticated %}
+                <span style="display:inline-flex;align-items:center;gap:10px;color:#e8def8;font-weight:700">Hei, {{ user.username }}</span>
+                <a class="btn btn-secondary" href="/api/logout/">Logg ut</a>
+            {% else %}
+                <a class="btn btn-primary" href="/api/login-form/">Logg inn</a>
+                <a class="btn" href="/api/register/">Opprett bruker</a>
+            {% endif %}
         </div>
     </div>
 </header>
@@ -646,32 +681,6 @@
         </script>
     </section>
 
-    <section class="cards-row">
-        <a class="panel-card" href="/api/bands/">
-            <strong>Bands</strong>
-            <span>Browse the full roster</span>
-        </a>
-        <a class="panel-card" href="/api/persons/admin/">
-            <strong>People</strong>
-            <span>Band members and artists</span>
-        </a>
-        <a class="panel-card" href="/api/bands/cast-crew/admin/">
-            <strong>Members</strong>
-            <span>Manage cast and crew</span>
-        </a>
-        <a class="panel-card" href="/api/bands/create-form/">
-            <strong>Add Band</strong>
-            <span>Create a new profile</span>
-        </a>
-    </section>
-
-    <section class="card">
-        <h2>Administration</h2>
-        <a class="btn" href="/api/bands/create-form/">Create Band</a>
-        <a class="btn" href="/api/bands/admin/">Manage Bands</a>
-        <a class="btn" href="/api/persons/admin/">Manage People</a>
-        <a class="btn" href="/api/bands/cast-crew/admin/">Manage Members</a>
-    </section>
 </main>
 
 

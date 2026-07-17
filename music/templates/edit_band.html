@@ -37,6 +37,12 @@
         <button type="submit">Save changes</button>
     </form>
 
-    <p><a href="/api/bands/admin/">Back</a></p>
+    <p>
+        {% if user.is_staff %}
+            <a href="/api/bands/admin/">Back</a>
+        {% else %}
+            <a href="/api/bands/">Back</a>
+        {% endif %}
+    </p>
 </body>
 </html>

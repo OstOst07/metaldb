@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ album.title }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0d1117;
+            color: white;
+            margin: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .album-header {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .cover {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #30363d;
+        }
+
+        .metadata {
+            flex: 1;
+        }
+
+        .metadata h1 {
+            margin-top: 0;
+        }
+
+        .track-list {
+            background: #161b22;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .track-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .track-list li:last-child {
+            border-bottom: none;
+        }
+
+        a {
+            color: #58a6ff;
+        }
+
+        @media (max-width: 700px) {
+            .album-header {
+                flex-direction: column;
+            }
+
+            .cover {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="album-header">
+
+        {% if album.cover_url %}
+            <img
+                class="cover"
+                src="{{ album.cover_url }}"
+                alt="{{ album.title }}"
+            >
+        {% else %}
+            <div class="cover"></div>
+        {% endif %}
+
+        <div class="metadata">
+            <h1>{{ album.title }}</h1>
+
+            <p>
+                <strong>Band:</strong>
+                {{ album.band.name }}
+            </p>
+
+            {% if album.release_year %}
+                <p>
+                    <strong>Release year:</strong>
+                    {{ album.release_year }}
+                </p>
+            {% endif %}
+
+            <p>
+                <strong>Tracks:</strong>
+                {{ album.tracks.count }}
+            </p>
+        </div>
+    </div>
+
+    <section class="track-list">
+        <h2>Track list</h2>
+
+        <ol>
+            {% for track in album.tracks.all %}
+                <li>
+                    <strong>
+                        <a href="{% url 'track_detail' track.id %}" style="color:#79c0ff; text-decoration:none;">{{ track.track_number }}. {{ track.title }}</a>
+                    </strong>
+
+                    {% if track.duration_seconds %}
+                        — {{ track.duration_seconds }} seconds
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li>No tracks added.</li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <p>
+        <a href="/api/bands/">Back to bands</a>
+    </p>
+
+</div>
+</body>
+</html>

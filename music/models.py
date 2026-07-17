@@ -43,7 +43,38 @@ class Band(models.Model):
             return f"https://open.spotify.com/embed/{path}"
 
         return ""
+    
+class Album(models.Model):
+    title = models.CharField(max_length=200)
+    band = models.ForeignKey(
+        Band,
+        on_delete=models.CASCADE,
+        related_name="albums"
+    )
+    release_year = models.IntegerField(null=True, blank=True)
+    cover_url = models.URLField(max_length=500, blank=True, default="")
 
+    def __str__(self):
+        return f"{self.title} - {self.band.name}"
+
+class Track(models.Model):
+    album = models.ForeignKey(
+        Album,
+        on_delete=models.CASCADE,
+        related_name="tracks"
+    )
+    title = models.CharField(max_length=200)
+    track_number = models.PositiveIntegerField()
+    duration_seconds = models.PositiveIntegerField(
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        ordering = ["track_number"]
+
+    def __str__(self):
+        return f"{self.track_number}. {self.title}"
 
 class BandMember(models.Model):
     band = models.ForeignKey(Band, on_delete=models.CASCADE, related_name='members')
@@ -95,5 +126,56 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.action} - {self.created_at}"
+
+
+class ArtistFollow(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="artist_follows"
+    )
+    artist = models.ForeignKey(
+        Person,
+        on_delete=models.CASCADE,
+        related_name="followers"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "artist"],
+                name="unique_user_artist_follow"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} follows {self.artist.name}"
+
+
+class BandFollow(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="band_follows"
+    )
+    band = models.ForeignKey(
+        Band,
+        on_delete=models.CASCADE,
+        related_name="followers"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "band"],
+                name="unique_user_band_follow"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} follows {self.band.name}"
+
 
 

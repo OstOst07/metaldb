@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Opprett bruker</title>
+</head>
+<body>
+  <h1>Opprett bruker</h1>
+  {% if error %}
+  <p style="color:crimson">{{ error }}</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <label>Brukernavn<br><input name="username" required></label><br><br>
+    <label>Passord<br><input type="password" name="password" required></label><br><br>
+    <label>Gjenta passord<br><input type="password" name="password2" required></label><br><br>
+    <button type="submit">Opprett konto</button>
+  </form>
+  <p><a href="/api/login-form/">Tilbake til innlogging</a></p>
+</body>
+</html>

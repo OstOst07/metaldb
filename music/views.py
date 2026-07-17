@@ -1,12 +1,9 @@
-from urllib import request
-
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, login as auth_login
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Avg, Count
 import json
-from django.shortcuts import get_object_or_404, render
 from django.core.paginator import Paginator
 
 
@@ -24,6 +21,48 @@ def login_view(request):
     if user:
         return JsonResponse({"message": "Login successful"})
     return JsonResponse({"error": "Invalid credentials"}, status=401)
+
+
+def login_form_view(request):
+    """Render web login form and create a session on successful authentication."""
+    error = None
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+        user = authenticate(request, username=username, password=password)
+        if user:
+            auth_login(request, user)
+            return redirect("/")
+        error = "Ugyldig brukernavn eller passord"
+
+    return render(request, "login.html", {"error": error})
+
+
+def register_view(request):
+    """Create a normal (non-admin) user via web form and log them in."""
+    error = None
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        password2 = request.POST.get("password2", "")
+
+        if not username or not password:
+            error = "Vennligst oppgi brukernavn og passord"
+        elif password != password2:
+            error = "Passordene matcher ikke"
+        else:
+            from django.contrib.auth.models import User
+            if User.objects.filter(username=username).exists():
+                error = "Brukernavnet er tatt"
+            else:
+                user = User.objects.create_user(username=username, password=password)
+                user.is_staff = False
+                user.is_superuser = False
+                user.save()
+                auth_login(request, user)
+                return redirect("/")
+
+    return render(request, "register.html", {"error": error})
 
 def home(request):
     # show a short preview row on the homepage (top rated bands)
@@ -77,7 +116,7 @@ def admin_only_view(request):
         "message": "Admin access granted"
     })
 
-from .models import AuditLog, Band, Genre, Person, BandPerson, Review
+from .models import Album, AuditLog, ArtistFollow, Band, BandFollow, Genre, Person, BandPerson, Review, Track
 
 @csrf_exempt
 def create_band_view(request):
@@ -306,6 +345,9 @@ def add_band_person_view(request):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
 
+    if not request.user.is_authenticated or not request.user.groups.filter(name="Admin").exists():
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
     data = json.loads(request.body)
 
     band = Band.objects.get(id=data.get("band_id"))
@@ -329,6 +371,9 @@ def remove_band_person_view(request, link_id):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
 
+    if not request.user.is_authenticated or not request.user.groups.filter(name="Admin").exists():
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
     link = BandPerson.objects.get(id=link_id)
     link.delete()
 
@@ -337,6 +382,12 @@ def remove_band_person_view(request, link_id):
     })
 
 def admin_cast_crew_view(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    if not request.user.groups.filter(name="Admin").exists():
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
     if request.method == "POST":
         BandPerson.objects.create(
             band=Band.objects.get(id=request.POST.get("band_id")),
@@ -367,11 +418,6 @@ def create_person_form_view(request):
         return redirect("/api/persons/admin/")
 
     return render(request, "create_person.html")
-
-
-def browse_bands_api_view(request):
-   from django.http import JsonResponse
-from .models import Band
 
 
 def browse_bands_api_view(request):
@@ -528,11 +574,20 @@ def band_detail_view(request, band_id):
     band = get_object_or_404(Band, id=band_id)
     people = BandPerson.objects.filter(band=band)
     reviews = Review.objects.filter(band=band, is_approved=True, is_hidden=False).order_by('-created_at')
+    is_admin = request.user.is_authenticated and request.user.groups.filter(name="Admin").exists()
+
+    is_following = False
+    followers_count = band.followers.count() if hasattr(band, "followers") else 0
+    if request.user.is_authenticated:
+        is_following = BandFollow.objects.filter(user=request.user, band=band).exists()
 
     return render(request, "band_detail.html", {
         "band": band,
         "people": people,
-        "reviews": reviews
+        "reviews": reviews,
+        "is_admin": is_admin,
+        "is_following": is_following,
+        "followers_count": followers_count
     })
 
 
@@ -581,6 +636,103 @@ def delete_review_view(request, review_id):
 def person_detail_view(request, person_id):
     person = get_object_or_404(Person, id=person_id)
 
+    albums = []
+    if person.band:
+        albums = person.band.albums.select_related("band").prefetch_related("tracks").order_by(
+            "release_year"
+        )
+
+    is_following = False
+    followers_count = person.followers.count() if hasattr(person, "followers") else 0
+    if request.user.is_authenticated:
+        is_following = ArtistFollow.objects.filter(user=request.user, artist=person).exists()
+
     return render(request, "person_detail.html", {
-        "person": person
+        "person": person,
+        "albums": albums,
+        "is_following": is_following,
+        "followers_count": followers_count
     })
+
+
+@csrf_exempt
+def follow_band_view(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    band = get_object_or_404(Band, id=band_id)
+    BandFollow.objects.get_or_create(user=request.user, band=band)
+    return redirect("band_detail", band_id=band_id)
+
+
+@csrf_exempt
+def unfollow_band_view(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    band = get_object_or_404(Band, id=band_id)
+    BandFollow.objects.filter(user=request.user, band=band).delete()
+    return redirect("band_detail", band_id=band_id)
+
+
+@csrf_exempt
+def follow_artist_view(request, person_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    artist = get_object_or_404(Person, id=person_id)
+    ArtistFollow.objects.get_or_create(user=request.user, artist=artist)
+    return redirect("person_detail", person_id=person_id)
+
+
+@csrf_exempt
+def unfollow_artist_view(request, person_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Login required"}, status=401)
+
+    artist = get_object_or_404(Person, id=person_id)
+    ArtistFollow.objects.filter(user=request.user, artist=artist).delete()
+    return redirect("person_detail", person_id=person_id)
+
+
+def album_detail_view(request, album_id):
+    album = get_object_or_404(
+        Album.objects.select_related("band").prefetch_related("tracks"),
+        id=album_id
+    )
+
+    return render(request, "album_detail.html", {
+        "album": album
+    })
+
+
+def track_detail_view(request, track_id):
+    track = get_object_or_404(
+        Track.objects.select_related("album__band"),
+        id=track_id
+    )
+
+    duration = None
+    if track.duration_seconds is not None:
+        minutes = track.duration_seconds // 60
+        seconds = track.duration_seconds % 60
+        duration = f"{minutes}:{seconds:02d}"
+
+    return render(request, "track_detail.html", {
+        "track": track,
+        "duration": duration
+    })
+
+    

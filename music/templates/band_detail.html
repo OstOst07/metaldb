@@ -131,37 +131,138 @@
 
         .members-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
             margin-top: 6px;
         }
 
         .member-card {
-            background: rgba(5, 3, 12, 0.95);
-            border: 1px solid rgba(184, 82, 222, 0.18);
-            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(12, 7, 23, 0.96), rgba(18, 10, 34, 0.98));
+            border: 1px solid rgba(194, 90, 236, 0.18);
+            border-radius: 24px;
             padding: 20px;
-            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
         }
 
         .member-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+            transform: translateY(-4px);
+            box-shadow: 0 22px 55px rgba(82, 12, 112, 0.28);
+            border-color: rgba(204, 110, 255, 0.25);
+        }
+
+        .member-avatar {
+            width: 100%;
+            height: 166px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            background: radial-gradient(circle at top left, rgba(124, 59, 205, 0.2), transparent 45%), rgba(17, 10, 25, 0.95);
+            display: grid;
+            place-items: center;
+            color: #f4ebff;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .member-card strong {
             display: block;
             margin-bottom: 10px;
             color: #f8fafc;
-            font-size: 1.05rem;
+            font-size: 1.1rem;
         }
 
         .member-card p,
         .member-card .small {
             margin: 0;
-            color: #a8b4d1;
+            color: #b7aee0;
             font-size: 0.95rem;
-            line-height: 1.7;
+            line-height: 1.65;
+        }
+
+        .member-card .subtitle {
+            margin-top: 10px;
+            color: #9da3be;
+            font-size: 0.88rem;
+        }
+
+        .member-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(142, 53, 191, 0.12);
+            color: #e3d9ff;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .member-card form {
+            margin-top: 18px;
+            text-align: right;
+        }
+
+        .member-card button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: rgba(239, 68, 68, 0.12);
+            color: #f8d3d3;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+
+        .member-card button:hover {
+            background: rgba(239, 68, 68, 0.22);
+        }
+
+        .band-actions {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn.secondary {
+            background: rgba(255,255,255,0.08);
+            color: #f8f3ff;
+        }
+
+        .member-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .admin-pill {
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:10px 14px;
+            border-radius:999px;
+            background: rgba(245, 197, 24, 0.15);
+            color:#fdf1c6;
+            font-weight:700;
+            font-size:.9rem;
+        }
+
+        .member-note {
+            color:#b3abcf;
+            font-size:.93rem;
+            margin-top:8px;
         }
 
         .form-row {
@@ -281,19 +382,58 @@
                     <span>•</span>
                     <span>{{ band.country }}</span>
                 </div>
+                <div class="band-actions">
+                    {% if user.is_authenticated %}
+                        {% if is_following %}
+                            <form method="post" action="{% url 'unfollow_band' band.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn secondary">Unfollow</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{% url 'follow_band' band.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn">Follow</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a class="btn" href="{% url 'login_form' %}">Logg inn for å følge</a>
+                    {% endif %}
+                    <span class="badge">Followers: {{ followers_count }}</span>
+                </div>
             </div>
             <a class="back" href="{% url 'bands' %}">← Back to bands</a>
         </div>
 
         <section class="members">
-            <h2>Members</h2>
+            <div class="member-toolbar">
+                <h2>Members</h2>
+                {% if is_admin %}
+                    <span class="admin-pill">Admin mode: edit members</span>
+                {% endif %}
+            </div>
             <div class="members-grid">
                 {% for link in people %}
                     <div class="member-card">
+                        <div class="member-avatar">
+                            {% if link.person.image_url %}
+                                <img src="{{ link.person.image_url }}" alt="{{ link.person.name }}">
+                            {% else %}
+                                {{ link.person.name|slice:":2" }}
+                            {% endif %}
+                        </div>
                         <strong>{{ link.person.name }}</strong>
-                        <p>{{ link.role }}</p>
+                        <p class="subtitle">{{ link.role }}</p>
                         {% if link.joined_year %}
-                            <span class="small">Joined {{ link.joined_year }}</span>
+                            <span class="member-badge">Joined {{ link.joined_year }}</span>
+                        {% endif %}
+                        {% if link.person.country %}
+                            <div class="member-note">Country: {{ link.person.country }}</div>
+                        {% endif %}
+                        {% if is_admin %}
+                            <form method="post" action="/api/bands/remove-person/{{ link.id }}/">
+                                {% csrf_token %}
+                                <button type="submit">Remove</button>
+                            </form>
                         {% endif %}
                     </div>
                 {% empty %}
