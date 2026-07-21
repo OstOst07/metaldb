@@ -605,7 +605,7 @@
             <div class="vinyl-disc"></div>
             <div class="vinyl-info">
                 <div class="vinyl-meta">Now spinning</div>
-                <div class="vinyl-track">{{ featured_band.name|default:preview_bands.0.name|default:'No track loaded' }}</div>
+                <div class="vinyl-track">{{ featured_band.name|default:'No track loaded' }}</div>
                 {% if featured_band and featured_band.spotify_embed_url %}
                     <div class="audio-controls">
                         <iframe src="{{ featured_band.spotify_embed_url }}" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
