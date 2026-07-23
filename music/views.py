@@ -333,6 +333,8 @@ def delete_person_view(request, person_id):
         "message": "Person deleted successfully"
     })
 
+@login_required
+@user_passes_test(lambda user: user.is_staff)
 def admin_people_view(request):
     people = Person.objects.all()
 
@@ -403,7 +405,8 @@ def admin_cast_crew_view(request):
         "links": BandPerson.objects.filter(band__is_archived=False)
     })
 
-
+@login_required
+@user_passes_test(lambda user: user.is_staff)
 def create_person_form_view(request):
 
     if request.method == "POST":
@@ -733,6 +736,13 @@ def track_detail_view(request, track_id):
     return render(request, "track_detail.html", {
         "track": track,
         "duration": duration
+    })
+
+def people_view(request):
+    people = Person.objects.all()
+
+    return render(request, "people.html", {
+        "people": people
     })
 
     

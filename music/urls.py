@@ -41,5 +41,6 @@ urlpatterns = [
     path("bands/<int:band_id>/unfollow/", unfollow_band_view, name="unfollow_band"),
     path("albums/<int:album_id>/", album_detail_view, name="album_detail"),
     path("tracks/<int:track_id>/", track_detail_view, name="track_detail"),
+    path("persons/", admin_people_view, name="people"),
 ]
 
