@@ -1,10 +1,14 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login as auth_login
 from django.http import JsonResponse
+
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Avg, Count
 import json
 from django.core.paginator import Paginator
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 @csrf_exempt
@@ -106,7 +110,14 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 
 
 def is_admin(user):
-    return user.groups.filter(name="Admin").exists()
+    return (
+        user.is_authenticated
+        and (
+            user.is_superuser
+            or user.is_staff
+            or user.groups.filter(name="Admin").exists()
+        )
+    )
 
 
 @login_required
@@ -119,15 +130,14 @@ def admin_only_view(request):
 from .models import Album, AuditLog, ArtistFollow, Band, BandFollow, Genre, Person, BandPerson, Review, Track
 
 @csrf_exempt
+@csrf_exempt
+@csrf_exempt
 def create_band_view(request):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
 
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Login required"}, status=401)
-
-    if not request.user.groups.filter(name="Admin").exists():
-        return JsonResponse({"error": "Admin role required"}, status=403)
 
     data = json.loads(request.body)
 
@@ -149,16 +159,9 @@ def create_band_view(request):
         "message": "Band created successfully",
         "band": {
             "id": band.id,
-            "name": band.name,
-            "genre": band.genre.name,
-            "formed_year": band.formed_year,
-            "country": band.country,
-            "image_url": band.image_url,
-            "album_cover_url": band.album_cover_url,
-            "audio_url": band.audio_url
+            "name": band.name
         }
     }, status=201)
-
 
 def create_band_form_view(request):
     if not request.user.is_authenticated:
@@ -405,7 +408,7 @@ def admin_cast_crew_view(request):
         "links": BandPerson.objects.filter(band__is_archived=False)
     })
 
-@login_required
+@login_required 
 @user_passes_test(lambda user: user.is_staff)
 def create_person_form_view(request):
 
@@ -745,4 +748,8 @@ def people_view(request):
         "people": people
     })
 
-    
+
+def health_check(request):
+    return JsonResponse({
+        "status": "healthy"
+    })

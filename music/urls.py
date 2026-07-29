@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, album_detail_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, follow_artist_view, follow_band_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, person_detail_view, public_bands_view, remove_band_person_view, band_detail_view, submit_review_api, submit_review_form_view, edit_review_view, delete_review_view, login_form_view, register_view, track_detail_view, unfollow_artist_view, unfollow_band_view
+from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, album_detail_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, edit_genre_view, follow_artist_view, follow_band_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, person_detail_view, public_bands_view, remove_band_person_view, band_detail_view, submit_review_api, submit_review_form_view, edit_review_view, delete_review_view, login_form_view, register_view, track_detail_view, unfollow_artist_view, unfollow_band_view, health_check
 
 urlpatterns = [
     path("login/", login_view),
@@ -42,5 +42,6 @@ urlpatterns = [
     path("albums/<int:album_id>/", album_detail_view, name="album_detail"),
     path("tracks/<int:track_id>/", track_detail_view, name="track_detail"),
     path("persons/", admin_people_view, name="people"),
+    path("health/", health_check, name="health_check"),
 ]
 
