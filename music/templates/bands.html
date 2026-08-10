@@ -23,53 +23,84 @@
             color: #f1ecff;
         }
 
+        .shell {
+            width: 100%;
+            display:flex;
+            justify-content:center;
+            padding: 28px 12px;
+        }
+
+        .rose {
+            width: min(960px, calc(100% - 32px));
+            border-radius: 28px;
+            padding: 22px 22px 28px;
+            background: linear-gradient(180deg, rgba(12,6,18,0.96), rgba(8,4,14,0.98));
+            border: 1px solid rgba(210,120,190,0.06);
+            box-shadow: 0 36px 90px rgba(8,6,12,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rose::before,
+        .rose::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle at center, rgba(200,60,120,0.14), transparent 42%);
+            filter: blur(18px);
+            pointer-events: none;
+        }
+        .rose::before { top: -80px; left: -70px; }
+        .rose::after { bottom: -90px; right: -80px; }
+
         .container {
-            width: min(1140px, calc(100% - 36px));
+            width: min(860px, calc(100% - 32px));
             margin: 0 auto;
-            padding: 28px 0 42px;
+            padding: 24px 0 32px;
         }
 
         .top-bar {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
-            gap: 20px;
+            gap: 16px;
             align-items: center;
-            margin-bottom: 32px;
+            margin-bottom: 28px;
             border-bottom: 1px solid rgba(176, 84, 205, 0.18);
-            padding-bottom: 18px;
+            padding-bottom: 16px;
         }
 
         h1 {
             margin: 0;
-            font-size: clamp(2.1rem, 2.7vw, 2.8rem);
+            font-size: clamp(1.8rem, 2.4vw, 2.4rem);
             letter-spacing: -0.04em;
         }
 
         .subtitle {
             margin: 8px 0 0;
             color: #92a2c6;
-            font-size: 0.98rem;
+            font-size: 0.95rem;
         }
 
         form {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
             width: 100%;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         input,
         select,
         button {
             width: 100%;
-            border-radius: 16px;
+            border-radius: 14px;
             border: 1px solid rgba(164, 80, 195, 0.22);
             background: rgba(130, 47, 148, 0.1);
             color: #f4edff;
-            padding: 14px 16px;
-            font-size: 0.98rem;
+            padding: 12px 14px;
+            font-size: 0.95rem;
         }
 
         input:focus,
@@ -85,7 +116,7 @@
             color: #09090a;
             border-color: transparent;
             cursor: pointer;
-            min-width: 120px;
+            min-width: 110px;
             transition: transform 0.2s ease, background-color 0.2s ease;
         }
 
@@ -154,8 +185,22 @@
         }
 
         .rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             color: #d799ff;
             font-weight: 700;
+        }
+
+        .rating .stars {
+            color: #f5c518;
+            font-size: 1.1rem;
+        }
+
+        .rating .rating-meta {
+            color: #bbc7da;
+            font-size: 0.9rem;
+            font-weight: 400;
         }
 
         .badge {
@@ -214,9 +259,11 @@
 </head>
 <body>
 
-<div class="container">
+<div class="shell">
+    <div class="rose">
+        <div class="container">
 
-<h1>Browse Bands</h1>
+<h1 style="text-align:center; margin-top:8px;">Browse Bands</h1>
 
 <form method="get">
 
@@ -255,6 +302,8 @@
 
     <button type="submit">Search</button>
 
+    <a class="footer-link" href="/">Back home</a>
+
 </form>
 
 <div class="grid">
@@ -282,10 +331,10 @@
         <p><strong>Formed:</strong> {{ band.formed_year }}</p>
 
         <p class="rating">
-            ★ {{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}
+            <span class="stars">★</span>
+            <span class="rating-value">{{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}</span>
+            <span class="rating-meta">({{ band.review_count }} reviews)</span>
         </p>
-
-        <p>{{ band.review_count }} reviews</p>
 
     </div>
 
@@ -319,8 +368,12 @@
 
 <br>
 
-<a class="footer-link" href="/">Back home</a>
 
+
+            <br>
+
+        </div>
+    </div>
 </div>
 
 </body>

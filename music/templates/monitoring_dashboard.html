@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MetalDB Monitoring Dashboard</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #edf2ff;
+            background: #07040d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #09040f 0%, #050107 100%);
+            color: #edf2ff;
+        }
+
+        .page {
+            width: min(900px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0 48px;
+        }
+
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 2.6rem);
+            letter-spacing: -0.04em;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #a8b4d2;
+            max-width: 640px;
+            line-height: 1.7;
+        }
+
+        .status-card {
+            background: rgba(20, 10, 38, 0.95);
+            border: 1px solid rgba(156, 81, 255, 0.18);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.22);
+        }
+
+        .status-label {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #99a6cf;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+        }
+
+        .status-value {
+            margin: 10px 0 0;
+            font-size: 1.75rem;
+            color: #f7f0ff;
+        }
+
+        .status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .metric-card {
+            flex: 1 1 180px;
+            min-width: 180px;
+            background: rgba(15, 8, 35, 0.95);
+            border: 1px solid rgba(112, 42, 205, 0.16);
+            border-radius: 20px;
+            padding: 18px;
+        }
+
+        .metric-card h3 {
+            margin: 0 0 10px;
+            font-size: 0.98rem;
+            color: #c8b7ff;
+        }
+
+        .metric-card p {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .back-link {
+            display: inline-flex;
+            margin-top: 16px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(148, 64, 156, 0.18);
+            color: #edf2ff;
+            text-decoration: none;
+            border: 1px solid rgba(145, 80, 186, 0.22);
+            transition: background-color 0.18s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(148, 64, 156, 0.26);
+        }
+
+        @media (max-width: 760px) {
+            .status-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="page-header">
+            <h1>MetalDB Monitoring Dashboard</h1>
+            <p>Overvåk grunnleggende applikasjonsstatus og nøkkelstatistikk for bands, people, reviews og brukere.</p>
+        </div>
+
+        <div class="status-card">
+            <p class="status-label">Application status</p>
+            <p class="status-value">{{ status }}</p>
+
+            <div class="status-row">
+                <div class="metric-card">
+                    <h3>Bands</h3>
+                    <p>{{ band_count }}</p>
+                </div>
+                <div class="metric-card">
+                    <h3>People</h3>
+                    <p>{{ person_count }}</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Reviews</h3>
+                    <p>{{ review_count }}</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Users</h3>
+                    <p>{{ user_count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <a class="back-link" href="/">Back home</a>
+</body>
+</html>

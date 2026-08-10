@@ -23,6 +23,12 @@
             color: #f6f0ff;
         }
 
+        .shell { width:100%; display:flex; justify-content:center; padding:28px 12px; }
+        .rose { width: min(1020px, calc(100% - 32px)); border-radius:28px; padding: 18px 18px 26px; background: linear-gradient(180deg, rgba(12,6,18,0.96), rgba(7,4,12,0.98)); border:1px solid rgba(200,80,180,0.06); box-shadow:0 36px 90px rgba(6,4,10,0.6); position:relative; }
+        .rose::before, .rose::after { content: ""; position:absolute; width:220px; height:220px; background: radial-gradient(circle at center, rgba(200,60,120,0.12), transparent 40%); filter: blur(14px); pointer-events:none; }
+        .rose::before { top:-60px; left:-40px }
+        .rose::after { bottom:-60px; right:-40px }
+
         .container {
             max-width: 1020px;
             margin: 32px auto;
@@ -36,6 +42,35 @@
             box-shadow: 0 35px 100px rgba(80, 0, 90, 0.35);
             overflow: hidden;
         }
+
+        /* Profile preview card (large rounded hero with summary) */
+        .preview-card {
+            background: linear-gradient(180deg, rgba(24,8,36,0.96), rgba(12,6,22,0.98));
+            border: 1px solid rgba(180,70,200,0.06);
+            border-radius: 18px;
+            padding: 22px;
+            margin: 18px 0 26px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .preview-cover {
+            min-height: 220px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: radial-gradient(circle at 30% 30%, rgba(120,40,150,0.12), rgba(6,4,12,0.95));
+            display: grid; place-items:center;
+        }
+
+        .preview-cover img { width:100%; height:100%; object-fit:cover; display:block }
+
+        .preview-summary h2 { margin:0 0 8px; font-size:1.8rem; color:#f5e8ff }
+        .preview-summary .meta { color:#c9b7e3; margin-bottom:12px }
+        .preview-summary p.lead { color:#bfb0d6; margin:0 0 12px }
+        .profile-stats { display:flex; gap:12px; align-items:center; margin-top:8px }
+        .stat-pill { background: rgba(142,52,184,0.12); border:1px solid rgba(196,90,210,0.12); padding:8px 12px; border-radius:999px; color:#f3e7ff; font-weight:700 }
 
         .detail-banner {
             position: relative;
@@ -366,8 +401,10 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="detail-header">
+    <div class="shell">
+        <div class="rose">
+            <div class="container">
+                <div class="detail-header">
             <div>
                 <div class="detail-banner">
                     {% if band.image_url %}
@@ -383,6 +420,9 @@
                     <span>{{ band.country }}</span>
                 </div>
                 <div class="band-actions">
+                        {% if is_admin %}
+                        <a class="btn btn-secondary" href="/api/bands/edit/{{ band.id }}/">Edit band</a>
+                    {% endif %}
                     {% if user.is_authenticated %}
                         {% if is_following %}
                             <form method="post" action="{% url 'unfollow_band' band.id %}">
@@ -402,6 +442,27 @@
                 </div>
             </div>
             <a class="back" href="{% url 'bands' %}">← Back to bands</a>
+        </div>
+
+        <!-- Profile preview card similar to design mock -->
+        <div class="preview-card">
+            <div class="preview-cover">
+                {% if band.album_cover_url or band.image_url %}
+                    <img src="{{ band.album_cover_url|default:band.image_url }}" alt="{{ band.name }} cover">
+                {% else %}
+                    <div style="color:#e9dff3; font-size:1.1rem; padding:18px; text-align:center">No cover available</div>
+                {% endif %}
+            </div>
+            <div class="preview-summary">
+                <h2>{{ band.name }}</h2>
+                <div class="meta">{{ band.country }} • Formed {{ band.formed_year }} • {{ band.genre.name }}</div>
+                <p class="lead">{{ band.description|default:band.bio|default:'Short band description will appear here.' }}</p>
+                <div class="profile-stats">
+                    <div class="stat-pill">★ {{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}</div>
+                    <div class="stat-pill">{{ band.review_count }} reviews</div>
+                    <div class="stat-pill">Followers: {{ followers_count }}</div>
+                </div>
+            </div>
         </div>
 
         <section class="members">
@@ -474,7 +535,11 @@
                 <p>No comments yet. Be the first to comment.</p>
             {% endfor %}
         </section>
+            </div>
+        </div>
     </div>
 </body>
 </html>
+
+
 

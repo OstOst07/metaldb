@@ -1,13 +1,14 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login as auth_login
 from django.http import JsonResponse
-
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, Value, Q
+from django.db.models.functions import Coalesce
 import json
+import random
 from django.core.paginator import Paginator
 import logging
-
+import time
 logger = logging.getLogger(__name__)
 
 
@@ -71,21 +72,36 @@ def register_view(request):
 def home(request):
     # show a short preview row on the homepage (top rated bands)
     preview_bands = Band.objects.filter(is_archived=False).annotate(
-        average_rating=Avg('review__rating'),
+        average_rating=Coalesce(Avg('review__rating'), Value(0.0)),
         review_count=Count('review__id')
-    ).order_by('-average_rating', '-review_count')[:12]
+    ).order_by('-average_rating', '-review_count', '-id')[:12]
 
+    # Prefer a featured band with audio so the home page can play music.
+    audio_bands = [band for band in preview_bands if band.audio_url]
     featured_band = None
-    for band in preview_bands:
-        if band.audio_url or band.album_cover_url:
-            featured_band = band
-            break
+    if audio_bands:
+        featured_band = random.choice(audio_bands)
+    else:
+        cover_bands = [band for band in preview_bands if band.album_cover_url or band.image_url]
+        if cover_bands:
+            featured_band = random.choice(cover_bands)
+
     if not featured_band and preview_bands:
-        featured_band = preview_bands[0]
+        featured_band = random.choice(preview_bands)
+
+    is_admin = request.user.is_authenticated and (
+        request.user.is_superuser
+        or request.user.is_staff
+        or request.user.groups.filter(name="Admin").exists()
+    )
+
+    recent_bands = Band.objects.filter(is_archived=False).order_by('-id')[:6]
 
     return render(request, "home.html", {
         "preview_bands": preview_bands,
         "featured_band": featured_band,
+        "recent_bands": recent_bands,
+        "is_admin": is_admin,
     })
 
 from django.contrib.auth import logout
@@ -152,7 +168,8 @@ def create_band_view(request):
         country=data.get("country", ""),
         image_url=data.get("image_url", ""),
         album_cover_url=data.get("album_cover_url", ""),
-        audio_url=data.get("audio_url", "")
+        audio_url=data.get("audio_url", ""),
+        is_archived=not is_admin(request.user)
     )
 
     return JsonResponse({
@@ -165,10 +182,12 @@ def create_band_view(request):
 
 def create_band_form_view(request):
     if not request.user.is_authenticated:
-        return JsonResponse({"error": "Login required"}, status=401)
+        return redirect("/api/login-form/")
 
-    if not request.user.groups.filter(name="Admin").exists():
-        return JsonResponse({"error": "Admin role required"}, status=403)
+    if not is_admin(request.user):
+        return render(request, "access_denied.html", {
+            "message": "Du må være administrator for å legge til band."
+        })
 
     genres = Genre.objects.order_by("name").all()
     error = None
@@ -178,18 +197,33 @@ def create_band_form_view(request):
         new_genre = request.POST.get("new_genre", "") or ""
         genre_name = new_genre.strip() if new_genre.strip() else selected_genre.strip()
 
+        name = request.POST.get("name", "").strip()
+        formed_year = request.POST.get("formed_year") or None
+        country = request.POST.get("country", "").strip()
+        image_url = request.POST.get("image_url", "").strip()
+        album_cover_url = request.POST.get("album_cover_url", "").strip()
+        audio_url = request.POST.get("audio_url", "").strip()
+
         if not genre_name:
             error = "Please choose an existing genre or enter a new one."
+        elif not name:
+            error = "Please enter a band name."
+        elif len(name) > 200:
+            error = "Band name is too long. Max 200 characters."
+        elif len(country) > 100:
+            error = "Country/location is too long. Max 100 characters."
+        elif len(image_url) > 500 or len(album_cover_url) > 500 or len(audio_url) > 500:
+            error = "One of the URLs is too long. Please use a shorter link."
         else:
             genre, created = Genre.objects.get_or_create(name=genre_name)
             Band.objects.create(
-                name=request.POST.get("name"),
+                name=name,
                 genre=genre,
-                formed_year=request.POST.get("formed_year") or None,
-                country=request.POST.get("country", ""),
-                image_url=request.POST.get("image_url", "").strip(),
-                album_cover_url=request.POST.get("album_cover_url", "").strip(),
-                audio_url=request.POST.get("audio_url", "").strip()
+                formed_year=formed_year,
+                country=country,
+                image_url=image_url,
+                album_cover_url=album_cover_url,
+                audio_url=audio_url
             )
             return redirect("/api/bands/admin/")
 
@@ -221,8 +255,25 @@ def archive_band_view(request, band_id):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
 
+    if not request.user.is_authenticated or not is_admin(request.user):
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
     band = Band.objects.get(id=band_id)
     band.is_archived = True
+    band.save()
+
+    return redirect("/api/bands/admin/")
+
+@csrf_exempt
+def approve_band_view(request, band_id):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated or not is_admin(request.user):
+        return JsonResponse({"error": "Admin role required"}, status=403)
+
+    band = Band.objects.get(id=band_id)
+    band.is_archived = False
     band.save()
 
     return redirect("/api/bands/admin/")
@@ -231,6 +282,9 @@ def archive_band_view(request, band_id):
 def delete_band_view(request, band_id):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
+
+    if not request.user.is_authenticated or not is_admin(request.user):
+        return JsonResponse({"error": "Admin role required"}, status=403)
 
     band = Band.objects.get(id=band_id)
     band.delete()
@@ -242,10 +296,10 @@ def admin_bands_view(request):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Login required"}, status=401)
 
-    if not request.user.groups.filter(name="Admin").exists():
+    if not is_admin(request.user):
         return JsonResponse({"error": "Admin role required"}, status=403)
 
-    bands = Band.objects.filter(is_archived=False)
+    bands = Band.objects.all().order_by('-is_archived', '-id')
 
     return render(request, "admin_bands.html", {
         "bands": bands
@@ -350,7 +404,7 @@ def add_band_person_view(request):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
 
-    if not request.user.is_authenticated or not request.user.groups.filter(name="Admin").exists():
+    if not request.user.is_authenticated or not is_admin(request.user):
         return JsonResponse({"error": "Admin role required"}, status=403)
 
     data = json.loads(request.body)
@@ -376,7 +430,7 @@ def remove_band_person_view(request, link_id):
     if request.method != "POST":
         return JsonResponse({"error": "POST required"}, status=405)
 
-    if not request.user.is_authenticated or not request.user.groups.filter(name="Admin").exists():
+    if not request.user.is_authenticated or not is_admin(request.user):
         return JsonResponse({"error": "Admin role required"}, status=403)
 
     link = BandPerson.objects.get(id=link_id)
@@ -580,7 +634,7 @@ def band_detail_view(request, band_id):
     band = get_object_or_404(Band, id=band_id)
     people = BandPerson.objects.filter(band=band)
     reviews = Review.objects.filter(band=band, is_approved=True, is_hidden=False).order_by('-created_at')
-    is_admin = request.user.is_authenticated and request.user.groups.filter(name="Admin").exists()
+    user_is_admin = is_admin(request.user)
 
     is_following = False
     followers_count = band.followers.count() if hasattr(band, "followers") else 0
@@ -591,7 +645,7 @@ def band_detail_view(request, band_id):
         "band": band,
         "people": people,
         "reviews": reviews,
-        "is_admin": is_admin,
+        "is_admin": user_is_admin,
         "is_following": is_following,
         "followers_count": followers_count
     })
@@ -743,9 +797,11 @@ def track_detail_view(request, track_id):
 
 def people_view(request):
     people = Person.objects.all()
+    user_is_admin = is_admin(request.user)
 
     return render(request, "people.html", {
-        "people": people
+        "people": people,
+        "is_admin": user_is_admin
     })
 
 
@@ -753,3 +809,19 @@ def health_check(request):
     return JsonResponse({
         "status": "healthy"
     })
+
+from django.contrib.auth.models import User
+
+
+@login_required
+@user_passes_test(is_admin)
+def monitoring_dashboard_view(request):
+    context = {
+        "status": "Healthy",
+        "band_count": Band.objects.count(),
+        "person_count": Person.objects.count(),
+        "review_count": Review.objects.count(),
+        "user_count": User.objects.count(),
+    }
+
+    return render(request, "monitoring_dashboard.html", context)

@@ -1,30 +1,218 @@
 <!DOCTYPE html>
-<html>
+<html lang="no">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Logg inn</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      color: #f2eff5;
+      background: radial-gradient(circle at top, rgba(160, 78, 152, 0.18), transparent 28%),
+                  radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.05), transparent 18%),
+                  linear-gradient(180deg, #060408 0%, #120315 45%, #0a0a12 100%);
+      font-family: "Cinzel", "Georgia", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background-attachment: fixed;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle at 30% 25%, rgba(210, 140, 190, 0.08), transparent 18%),
+                        radial-gradient(circle at 70% 15%, rgba(255, 100, 135, 0.06), transparent 14%),
+                        linear-gradient(135deg, rgba(20, 10, 25, 0.78), rgba(8, 4, 12, 0.9));
+      pointer-events: none;
+      z-index: -1;
+    }
+    .login-shell {
+      width: min(100%, 760px);
+      padding: 2.5rem;
+      background: rgba(10, 6, 16, 0.96);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 32px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-shell::before,
+    .login-shell::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle at center, rgba(215, 110, 154, 0.22), transparent 42%);
+      filter: blur(15px);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .login-shell::before { top: -80px; left: -70px; }
+    .login-shell::after { bottom: -90px; right: -80px; }
+    .rose-frame {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 36px 38px 28px;
+      background: linear-gradient(180deg, rgba(16,8,24,0.95), rgba(11,4,18,0.96));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .rose-frame::before,
+    .rose-frame::after,
+    .rose-frame span::before,
+    .rose-frame span::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle, #b22f5e 0%, #4a0d20 55%);
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(178, 47, 94, 0.5);
+    }
+    .rose-frame::before { top: 14px; left: 16px; }
+    .rose-frame::after { bottom: 14px; right: 16px; }
+    .rose-frame span::before { top: 14px; right: 18px; }
+    .rose-frame span::after { bottom: 14px; left: 18px; }
+    .rose-frame h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: center;
+      color: #f3e7f7;
+      text-shadow: 0 0 18px rgba(255, 205, 235, 0.14);
+    }
+    .rose-frame p.lead {
+      margin: 0 0 28px;
+      color: #c9b7d1;
+      text-align: center;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    form {
+      display: grid;
+      gap: 18px;
+    }
+    label {
+      display: grid;
+      gap: 8px;
+      color: #d5cbe0;
+      font-size: 0.98rem;
+    }
+    input {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(20, 12, 26, 0.92);
+      color: #f8eff9;
+      padding: 0 14px;
+      font: inherit;
+    }
+    input:focus {
+      outline: 2px solid rgba(187, 91, 211, 0.45);
+      outline-offset: 2px;
+      border-color: rgba(187, 91, 211, 0.55);
+    }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #8b3d6b, #551b39 80%);
+      color: white;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 14px 30px rgba(96, 26, 69, 0.32);
+    }
+    button:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #a15884, #6c2c52 80%);
+    }
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 30px 0 18px;
+      color: #8d6b94;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+    .secondary-link {
+      color: #d4a5d4;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(212, 165, 212, 0.6);
+    }
+    .error {
+      color: #ff7ba3;
+      font-weight: 600;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      .rose-frame { padding: 28px 24px 24px; }
+      .rose-frame::before,
+      .rose-frame::after,
+      .rose-frame span::before,
+      .rose-frame span::after { width: 18px; height: 18px; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Logg inn</h1>
-  {% if error %}
-  <p style="color:crimson">{{ error }}</p>
-  {% endif %}
-  <form method="post">
-    {% csrf_token %}
-    <label>Brukernavn<br><input name="username" required></label><br><br>
-    <label>Passord<br><input type="password" name="password" required></label><br><br>
-    <button type="submit">Logg inn</button>
-  </form>
-    <p>
-      <strong>Ny bruker?</strong> Opprett en vanlig bruker raskt her:
-    </p>
-    <form method="post" action="/api/register/">
-      {% csrf_token %}
-      <label>Brukernavn<br><input name="username" required></label><br><br>
-      <label>Passord<br><input type="password" name="password" required></label><br><br>
-      <label>Gjenta passord<br><input type="password" name="password2" required></label><br><br>
-      <button type="submit">Opprett bruker</button>
-    </form>
-    <p style="margin-top:12px;"><a href="/api/logout/">Logg ut</a></p>
+  <div class="login-shell">
+    <div class="rose-frame">
+      <span></span>
+      <h1>Welcome back</h1>
+      <p class="lead">Logg inn med ditt goth-konto for å styre bandene og følge favorittartistene.</p>
+
+      {% if error %}
+      <p class="error">{{ error }}</p>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <label>Brukernavn
+          <input name="username" required>
+        </label>
+        <label>Passord
+          <input type="password" name="password" required>
+        </label>
+        <button type="submit">Logg inn</button>
+      </form>
+
+      <div class="section-divider">eller</div>
+
+      <form method="post" action="/api/register/">
+        {% csrf_token %}
+        <label>Ny brukernavn
+          <input name="username" required>
+        </label>
+        <label>Passord
+          <input type="password" name="password" required>
+        </label>
+        <label>Gjenta passord
+          <input type="password" name="password2" required>
+        </label>
+        <button type="submit">Opprett bruker</button>
+      </form>
+
+      <p style="text-align:center; margin-top:22px; color:#a38dbb;">Lurer du på hva dette er? <a class="secondary-link" href="/">Gå tilbake til startsiden</a></p>
+    </div>
+  </div>
 </body>
 </html>
