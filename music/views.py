@@ -440,12 +440,9 @@ def remove_band_person_view(request, link_id):
         "message": "Person removed from band successfully"
     })
 
+@login_required
+@user_passes_test(is_admin)
 def admin_cast_crew_view(request):
-    if not request.user.is_authenticated:
-        return JsonResponse({"error": "Login required"}, status=401)
-
-    if not request.user.groups.filter(name="Admin").exists():
-        return JsonResponse({"error": "Admin role required"}, status=403)
 
     if request.method == "POST":
         BandPerson.objects.create(

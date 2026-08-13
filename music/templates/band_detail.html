@@ -456,7 +456,6 @@
             <div class="preview-summary">
                 <h2>{{ band.name }}</h2>
                 <div class="meta">{{ band.country }} • Formed {{ band.formed_year }} • {{ band.genre.name }}</div>
-                <p class="lead">{{ band.description|default:band.bio|default:'Short band description will appear here.' }}</p>
                 <div class="profile-stats">
                     <div class="stat-pill">★ {{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}</div>
                     <div class="stat-pill">{{ band.review_count }} reviews</div>
