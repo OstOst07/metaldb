@@ -3,6 +3,54 @@
 <head>
     <title>{{ person.name }}</title>
     <style>
+        .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    width: 100%;
+    background: rgba(15, 5, 20, 0.96);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+}
+
+.topbar-inner {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.topbar-nav,
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.topbar a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    font-weight: 700;
+}
+
+.topbar a:hover {
+    background: rgba(255,255,255,0.14);
+}
+
+.topbar-brand {
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #f4efff;
+}
         body {
             background: #07040d;
             color: #f4efff;
@@ -138,25 +186,51 @@
                     <span><strong>Country:</strong> {{ person.country|default:'Unknown' }}</span>
                     <span><strong>Birth year:</strong> {{ person.birth_year|default:'Unknown' }}</span>
                     <span><strong>Followers:</strong> {{ followers_count }}</span>
+                    {% if person.death_year %}
+                        <span><strong>Death year:</strong> {{ person.death_year }}</span>
+                    {% endif %}
+                    </a>
                 </div>
                 <div class="actions">
-                    {% if user.is_authenticated %}
-                        {% if is_following %}
-                            <form method="post" action="{% url 'unfollow_artist' person.id %}">
-                                {% csrf_token %}
-                                <button type="submit" class="button secondary">Unfollow</button>
-                            </form>
-                        {% else %}
-                            <form method="post" action="{% url 'follow_artist' person.id %}">
-                                {% csrf_token %}
-                                <button type="submit" class="button">Follow</button>
-                            </form>
-                        {% endif %}
-                    {% else %}
-                        <a class="button" href="/api/login-form/">Logg inn for å følge</a>
-                    {% endif %}
-                    <a class="button secondary" href="{% if user.is_staff %}/api/persons/admin/{% else %}/api/persons/{% endif %}">Back</a>
-                </div>
+
+    {% if user.is_authenticated %}
+
+        {% if is_following %}
+            <form method="post" action="{% url 'unfollow_artist' person.id %}">
+                {% csrf_token %}
+                <button type="submit" class="button secondary">
+                    Unfollow
+                </button>
+            </form>
+        {% else %}
+            <form method="post" action="{% url 'follow_artist' person.id %}">
+                {% csrf_token %}
+                <button type="submit" class="button">
+                    Follow
+                </button>
+            </form>
+        {% endif %}
+
+    {% endif %}
+
+
+    {% for link in band_links %}
+
+        <a
+            class="button"
+            href="{% url 'band_detail' link.band.id %}"
+        >
+            View {{ link.band.name }}
+        </a>
+
+    {% endfor %}
+
+
+    <a class="button secondary" href="/api/persons/">
+        Back
+    </a>
+
+</div>
             </div>
         </div>
     </section>

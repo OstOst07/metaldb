@@ -4,6 +4,54 @@
     <title>Manage Members</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
+        .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    width: 100%;
+    background: rgba(15, 5, 20, 0.96);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+}
+
+.topbar-inner {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.topbar-nav,
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.topbar a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    font-weight: 700;
+}
+
+.topbar a:hover {
+    background: rgba(255,255,255,0.14);
+}
+
+.topbar-brand {
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #f4efff;
+}
         :root {
             color-scheme: dark;
             font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -151,6 +199,39 @@
     </style>
 </head>
 <body>
+    <header class="topbar">
+    <div class="topbar-inner">
+
+        <nav class="topbar-nav">
+            <a href="/">Home</a>
+            <a href="/api/bands/">Bands</a>
+            <a href="/api/persons/">People</a>
+        </nav>
+
+        <div class="topbar-brand">
+            🤘 MetalDB
+        </div>
+
+        <div class="topbar-user">
+            {% if user.is_authenticated %}
+                <span>Hei, {{ user.username }}</span>
+
+                <a href="{% url 'my_profile' %}">
+                    My Profile
+                </a>
+
+                <a href="/api/logout/">
+                    Logg ut
+                </a>
+            {% else %}
+                <a href="/api/login-form/">
+                    Logg inn
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+</header>
     <div class="page">
         <div class="header">
             <div>

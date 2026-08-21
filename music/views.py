@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Avg, Count, Value, Q
 from django.db.models.functions import Coalesce
+from .models import Review, UserProfile
 import json
 import random
 from django.core.paginator import Paginator
@@ -61,47 +62,70 @@ def register_view(request):
                 error = "Brukernavnet er tatt"
             else:
                 user = User.objects.create_user(username=username, password=password)
+                UserProfile.objects.create(user=user)
                 user.is_staff = False
                 user.is_superuser = False
                 user.save()
                 auth_login(request, user)
                 return redirect("/")
+        
 
     return render(request, "register.html", {"error": error})
 
 def home(request):
-    # show a short preview row on the homepage (top rated bands)
-    preview_bands = Band.objects.filter(is_archived=False).annotate(
-        average_rating=Coalesce(Avg('review__rating'), Value(0.0)),
-        review_count=Count('review__id')
-    ).order_by('-average_rating', '-review_count', '-id')[:12]
+    # Trending bands
+    trending_bands = Band.objects.filter(
+        is_archived=False
+    ).annotate(
+        average_rating=Avg("review__rating"),
+        review_count=Count("review__id", distinct=True),
+        follower_count=Count("followers", distinct=True),
+    ).order_by(
+        "-follower_count",
+        "-review_count",
+        "-average_rating"
+    )[:6]
 
-    # Prefer a featured band with audio so the home page can play music.
-    audio_bands = [band for band in preview_bands if band.audio_url]
+    # Trending people
+    trending_people = Person.objects.annotate(
+        follower_count=Count("followers", distinct=True)
+    ).order_by(
+        "-follower_count",
+        "name"
+    )[:6]
+
+    # Bands already used by your carousel
+    preview_bands = Band.objects.filter(
+        is_archived=False
+    ).annotate(
+        average_rating=Avg("review__rating"),
+        review_count=Count("review__id")
+    ).order_by(
+        "-average_rating",
+        "-review_count"
+    )[:12]
+
     featured_band = None
-    if audio_bands:
-        featured_band = random.choice(audio_bands)
-    else:
-        cover_bands = [band for band in preview_bands if band.album_cover_url or band.image_url]
-        if cover_bands:
-            featured_band = random.choice(cover_bands)
+
+    for band in preview_bands:
+        if band.audio_url or band.album_cover_url:
+            featured_band = band
+            break
 
     if not featured_band and preview_bands:
-        featured_band = random.choice(preview_bands)
+        featured_band = preview_bands[0]
 
-    is_admin = request.user.is_authenticated and (
-        request.user.is_superuser
-        or request.user.is_staff
-        or request.user.groups.filter(name="Admin").exists()
-    )
-
-    recent_bands = Band.objects.filter(is_archived=False).order_by('-id')[:6]
+    recent_bands = Band.objects.filter(
+        is_archived=False
+    ).order_by("-id")[:6]
 
     return render(request, "home.html", {
         "preview_bands": preview_bands,
         "featured_band": featured_band,
         "recent_bands": recent_bands,
-        "is_admin": is_admin,
+        "trending_bands": trending_bands,
+        "trending_people": trending_people,
+        "is_admin": is_admin(request.user),
     })
 
 from django.contrib.auth import logout
@@ -391,14 +415,14 @@ def delete_person_view(request, person_id):
     })
 
 @login_required
-@user_passes_test(lambda user: user.is_staff)
+@user_passes_test(is_admin)
 def admin_people_view(request):
     people = Person.objects.all()
 
     return render(request, "admin_people.html", {
-        "people": people
+        "people": people,
+        "is_admin": is_admin(request.user),
     })
-
 @csrf_exempt
 def add_band_person_view(request):
     if request.method != "POST":
@@ -689,26 +713,52 @@ def delete_review_view(request, review_id):
 
     return redirect(f"/api/bands/{band_id}/detail/")
 
+@login_required
+def delete_review_admin_view(request, review_id):
+    # Kun admin
+    if not request.user.is_staff:
+        return redirect("bands")
+
+    review = get_object_or_404(Review, id=review_id)
+    band_id = review.band.id
+
+    if request.method == "POST":
+        review.delete()
+
+    return redirect("band_detail", band_id=band_id)
+
+
 
 def person_detail_view(request, person_id):
     person = get_object_or_404(Person, id=person_id)
 
+    band_links = BandPerson.objects.filter(
+        person=person,
+        band__is_archived=False
+    ).select_related("band")
+
     albums = []
-    if person.band:
-        albums = person.band.albums.select_related("band").prefetch_related("tracks").order_by(
-            "release_year"
+
+    for link in band_links:
+        albums.extend(
+            link.band.albums.prefetch_related("tracks").all()
         )
 
     is_following = False
     followers_count = person.followers.count() if hasattr(person, "followers") else 0
+
     if request.user.is_authenticated:
-        is_following = ArtistFollow.objects.filter(user=request.user, artist=person).exists()
+        is_following = ArtistFollow.objects.filter(
+            user=request.user,
+            artist=person
+        ).exists()
 
     return render(request, "person_detail.html", {
         "person": person,
+        "band_links": band_links,
         "albums": albums,
         "is_following": is_following,
-        "followers_count": followers_count
+        "followers_count": followers_count,
     })
 
 
@@ -822,3 +872,58 @@ def monitoring_dashboard_view(request):
     }
 
     return render(request, "monitoring_dashboard.html", context)
+
+
+
+@login_required
+def my_profile_view(request):
+    profile, created = UserProfile.objects.get_or_create(
+        user=request.user
+    )
+
+    if request.method == "POST":
+        profile.image_url = request.POST.get("image_url", "").strip()
+        profile.bio = request.POST.get("bio", "").strip()
+        profile.save()
+
+        return redirect("my_profile")
+
+    followed_bands = BandFollow.objects.filter(
+        user=request.user
+    ).select_related("band")
+
+    reviews = Review.objects.filter(
+        user=request.user
+    ).select_related("band").order_by("-created_at")
+
+    return render(request, "my_profile.html", {
+        "profile": profile,
+        "followed_bands": followed_bands,
+        "reviews": reviews,
+    })
+
+@login_required
+def account_settings_view(request):
+    error = None
+    success = None
+
+    if request.method == "POST":
+        new_username = request.POST.get("username", "").strip()
+
+        if not new_username:
+            error = "Username cannot be empty."
+
+        elif User.objects.filter(
+            username=new_username
+        ).exclude(id=request.user.id).exists():
+            error = "That username is already taken."
+
+        else:
+            request.user.username = new_username
+            request.user.save()
+            success = "Username updated."
+
+    return render(request, "account_settings.html", {
+        "error": error,
+        "success": success,
+    })

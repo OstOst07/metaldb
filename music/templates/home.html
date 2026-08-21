@@ -13,11 +13,11 @@
             box-sizing: border-box;
         }
 
-        body {
-            margin: 0 auto;
-            padding: 0 12px;
-            min-height: 100vh;
-            max-width: 860px;
+       body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    width: 100%;
             background-color: #0f1760;
             color: #f1ecff;
             background-image:
@@ -39,7 +39,8 @@
         }
 
         .header-inner {
-            max-width: 860px;
+            width: 100%;
+             max-width: 1400px;
             margin: 0 auto;
             display: flex;
             align-items: center;
@@ -67,16 +68,18 @@
             align-items: center;
         }
 
-        .header-nav .nav-link {
-            padding: 10px 16px;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.06);
-            color: #f6f2ff;
-            text-decoration: none;
-            font-size: 1rem;
-            font-weight: 700;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+.header-nav .nav-link {
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: #f6f2ff;
+    text-decoration: none;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: background-color 0.16s ease,
+                border-color 0.16s ease,
+                transform 0.16s ease;
         }
         .header-nav .nav-link:hover {
             background: rgba(245, 197, 24, 0.18);
@@ -152,11 +155,12 @@
             border-color: rgba(255, 255, 255, 0.22);
         }
 
-        main {
-            max-width: 980px;
-            margin: 0 auto;
-            padding: 32px 16px 42px;
-        }
+main {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 40px 42px;
+}
 
         .hero {
             display: grid;
@@ -169,8 +173,9 @@
             border-radius: 32px;
             box-shadow: 0 30px 80px rgba(60, 10, 80, 0.30);
             overflow: hidden;
-            max-width: 980px;
-            margin: 0 auto;
+            width: 100%;
+            max-width: none;
+            margin: 0;  
         }
 
         .hero-copy .label {
@@ -874,15 +879,67 @@
             <h1>🤘 MetalDB</h1>
             <p>Metal Music</p>
         </div>
-        <div class="header-actions">
-            {% if user.is_authenticated %}
-                <span style="display:inline-flex;align-items:center;gap:10px;color:#e8def8;font-weight:700">Hei, {{ user.username }}</span>
-                <a class="btn btn-secondary" href="/api/logout/">Logg ut</a>
-            {% else %}
-                <a class="btn btn-primary" href="/api/login-form/">Logg inn</a>
-                <a class="btn" href="/api/register/">Opprett bruker</a>
-            {% endif %}
+ <div class="header-actions">
+
+    {% if user.is_authenticated %}
+
+       <div style="display:flex; align-items:center; gap:10px;">
+
+    {% if user.profile.image_url %}
+        <img
+            src="{{ user.profile.image_url }}"
+            alt="{{ user.username }}"
+            style="
+                width:40px;
+                height:40px;
+                border-radius:50%;
+                object-fit:cover;
+                border:2px solid rgba(255,255,255,0.2);
+            "
+        >
+    {% else %}
+        <div style="
+            width:40px;
+            height:40px;
+            border-radius:50%;
+            background:#2a1738;
+            display:grid;
+            place-items:center;
+            font-weight:700;
+        ">
+            {{ user.username|slice:":1"|upper }}
         </div>
+    {% endif %}
+
+    <span>
+        Hei, {{ user.username }}
+    </span>
+
+</div>
+
+        <a class="btn btn-primary" href="{% url 'my_profile' %}">
+            My Profile
+        </a>
+
+        <a class="btn btn-secondary" href="/api/logout/">
+            Logg ut
+        </a>
+
+    {% else %}
+
+        <a class="btn btn-primary" href="/api/login-form/">
+            Logg inn
+        </a>
+
+        <a class="btn" href="/api/register/">
+            Opprett bruker
+        </a>
+
+    {% endif %}
+
+</div>
+
+</div>
     </div>
 </header>
 
@@ -958,19 +1015,92 @@
     </section>
 
     <section class="recent-section">
-        <h3>Nyeste band</h3>
-        <div class="recent-grid">
-            {% for band in recent_bands %}
-                <a class="recent-card" href="{% url 'band_detail' band.id %}">
-                    <strong>{{ band.name }}</strong>
-                    <span>{{ band.genre.name }} · {{ band.formed_year }}</span>
-                    <span>{{ band.country }}</span>
-                </a>
-            {% empty %}
-                <div class="recent-card">Ingen nylige band funnet.</div>
-            {% endfor %}
-        </div>
-    </section>
+        <!-- TRENDING BANDS -->
+
+<section class="recent-section">
+    <h3>🔥 Trending Bands</h3>
+
+    <div class="recent-grid">
+
+        {% for band in trending_bands %}
+
+            <a class="recent-card"
+               href="{% url 'band_detail' band.id %}">
+
+                <strong>{{ band.name }}</strong>
+
+                <span>
+                    {{ band.genre.name }}
+                </span>
+
+                <span>
+                    ⭐ {{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}/5
+                </span>
+
+                <span>
+                    {{ band.review_count }} reviews
+                </span>
+
+                <span>
+                    👥 {{ band.follower_count }} followers
+                </span>
+
+            </a>
+
+        {% empty %}
+
+            <div class="recent-card">
+                No trending bands yet.
+            </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+<!-- TRENDING PEOPLE -->
+
+<section class="recent-section">
+    <h3>🔥 Trending People</h3>
+
+    <div class="recent-grid">
+
+        {% for person in trending_people %}
+
+            <a class="recent-card"
+               href="{% url 'person_detail' person.id %}">
+
+                <strong>{{ person.name }}</strong>
+
+                {% if person.country %}
+                    <span>
+                        {{ person.country }}
+                    </span>
+                {% endif %}
+
+                {% if person.band %}
+                    <span>
+                        🎸 {{ person.band.name }}
+                    </span>
+                {% endif %}
+
+                <span>
+                    👥 {{ person.follower_count }} followers
+                </span>
+
+            </a>
+
+        {% empty %}
+
+            <div class="recent-card">
+                No trending people yet.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
 
     <script>
             (function(){

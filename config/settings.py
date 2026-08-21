@@ -135,7 +135,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # For development: when DEBUG=True allow connections from the LAN.
 if DEBUG:
-    ALLOWED_HOSTS = ['*']
+   ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    "192.168.1.213",
+]
 else:
     ALLOWED_HOSTS = ["127.0.0.1", "localhost", "metaldb.local"]
 

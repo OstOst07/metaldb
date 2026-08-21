@@ -20,7 +20,7 @@ Prosjektet benytter følgende teknologier:
 ---
 
 ## Status
-🚧 **Sprint 1 – Under utvikling**
+🚧 **Sprint 4 – Under utvikling**
 
 During this sprint, the project has focused on:
 - Repository structure and setup

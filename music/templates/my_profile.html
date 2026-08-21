@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #07040d;
+            color: #f4efff;
+            font-family: Inter, system-ui, sans-serif;
+        }
+
+        .page {
+            width: min(1000px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0;
+        }
+
+        .profile-card,
+        .section {
+            background: rgba(15, 9, 26, 0.96);
+            border: 1px solid rgba(165, 72, 210, 0.18);
+            border-radius: 24px;
+            padding: 26px;
+            margin-bottom: 24px;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #181020;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1,
+        h2 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-top: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border-radius: 12px;
+            border: 1px solid #34263f;
+            background: #0d0913;
+            color: white;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 999px;
+            background: #8b5cf6;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .band-list,
+        .review-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .item {
+            background: rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .item a {
+            color: #bca7ff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .rating {
+            color: #f5c518;
+            font-weight: 700;
+        }
+
+        @media (max-width: 650px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <section class="profile-card">
+
+        <div class="profile-header">
+
+            <div class="avatar">
+                {% if profile.image_url %}
+                    <img src="{{ profile.image_url }}" alt="{{ user.username }}">
+                {% else %}
+                    👤
+                {% endif %}
+            </div>
+
+           <div>
+    <h1>{{ user.username }}</h1>
+
+    <a class="btn" href="{% url 'account_settings' %}">
+        Settings
+    </a>
+
+    {% if profile.bio %}
+        <p>{{ profile.bio }}</p>
+    {% else %}
+        <p>No bio yet.</p>
+    {% endif %}
+</div>
+
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Profile image URL</label>
+
+                <input
+                    type="url"
+                    name="image_url"
+                    value="{{ profile.image_url }}"
+                    placeholder="https://example.com/profile.jpg"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label>Bio</label>
+
+                <textarea
+                    name="bio"
+                    placeholder="Tell us about yourself..."
+                >{{ profile.bio }}</textarea>
+            </div>
+
+
+            <button type="submit" class="btn">
+                Save profile
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="section">
+
+        <h2>❤️ Followed Bands</h2>
+
+        <div class="band-list">
+
+            {% for follow in followed_bands %}
+
+                <div class="item">
+
+                    <a href="{% url 'band_detail' follow.band.id %}">
+                        {{ follow.band.name }}
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <p>You are not following any bands yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <section class="section">
+
+        <h2>⭐ My Reviews</h2>
+
+        <div class="review-list">
+
+            {% for review in reviews %}
+
+                <div class="item">
+
+                    <a href="{% url 'band_detail' review.band.id %}">
+                        {{ review.band.name }}
+                    </a>
+
+                    <p class="rating">
+                        ★ {{ review.rating }} / 5
+                    </p>
+
+                    <p>
+                        {{ review.comment }}
+                    </p>
+
+                    <small>
+                        {{ review.created_at }}
+                    </small>
+
+                </div>
+
+            {% empty %}
+
+                <p>You have not written any reviews yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <a class="btn" href="/">
+        Back home
+    </a>
+
+</div>
+
+</body>
+</html>

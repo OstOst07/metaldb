@@ -17,26 +17,172 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: radial-gradient(circle at top left, rgba(143, 75, 186, 0.14), transparent 22%),
-                        radial-gradient(circle at bottom right, rgba(99, 19, 89, 0.14), transparent 20%),
-                        linear-gradient(180deg, #050207 0%, #0a0310 100%);
+
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(143, 75, 186, 0.14),
+                    transparent 22%
+                ),
+                radial-gradient(
+                    circle at bottom right,
+                    rgba(99, 19, 89, 0.14),
+                    transparent 20%
+                ),
+                linear-gradient(
+                    180deg,
+                    #050207 0%,
+                    #0a0310 100%
+                );
+
             color: #f1ecff;
         }
 
+
+        /* =========================
+           TOP BAR
+           ========================= */
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+
+            width: 100%;
+            margin: 0;
+
+            background: #120516;
+            border-bottom: 1px solid #35203d;
+        }
+
+        .topbar-inner {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 14px 24px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .topbar-nav {
+            flex: 1;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-brand {
+            color: #f8ebff;
+            font-size: 20px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .topbar-user {
+            flex: 1;
+
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .topbar-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-avatar {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 50%;
+            object-fit: cover;
+
+            border: 2px solid rgba(255, 255, 255, 0.18);
+
+            display: block;
+        }
+
+        .topbar-avatar-placeholder {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 50%;
+
+            display: grid;
+            place-items: center;
+
+            background: #2a1738;
+            color: white;
+
+            font-weight: 800;
+        }
+
+        .topbar-username {
+            color: #d3c9ee;
+            white-space: nowrap;
+        }
+
+        .topbar a {
+            color: #f8ebff;
+            text-decoration: none;
+
+            background: #211627;
+            border: 1px solid #3c2d43;
+
+            padding: 10px 16px;
+            border-radius: 999px;
+
+            font-weight: 700;
+            font-size: 0.95rem;
+
+            transition:
+                background 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .topbar a:hover {
+            background: #35203d;
+            transform: translateY(-1px);
+        }
+
+
+        /* =========================
+           BANDS PAGE
+           ========================= */
+
         .shell {
             width: 100%;
-            display:flex;
-            justify-content:center;
+            display: flex;
+            justify-content: center;
             padding: 28px 12px;
         }
 
         .rose {
             width: min(960px, calc(100% - 32px));
+
             border-radius: 28px;
+
             padding: 22px 22px 28px;
-            background: linear-gradient(180deg, rgba(12,6,18,0.96), rgba(8,4,14,0.98));
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(12,6,18,0.96),
+                    rgba(8,4,14,0.98)
+                );
+
             border: 1px solid rgba(210,120,190,0.06);
-            box-shadow: 0 36px 90px rgba(8,6,12,0.6);
+
+            box-shadow:
+                0 36px 90px rgba(8,6,12,0.6);
+
             position: relative;
             overflow: hidden;
         }
@@ -44,15 +190,33 @@
         .rose::before,
         .rose::after {
             content: "";
+
             position: absolute;
+
             width: 260px;
             height: 260px;
-            background: radial-gradient(circle at center, rgba(200,60,120,0.14), transparent 42%);
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(200,60,120,0.14),
+                    transparent 42%
+                );
+
             filter: blur(18px);
+
             pointer-events: none;
         }
-        .rose::before { top: -80px; left: -70px; }
-        .rose::after { bottom: -90px; right: -80px; }
+
+        .rose::before {
+            top: -80px;
+            left: -70px;
+        }
+
+        .rose::after {
+            bottom: -90px;
+            right: -80px;
+        }
 
         .container {
             width: min(860px, calc(100% - 32px));
@@ -60,109 +224,166 @@
             padding: 24px 0 32px;
         }
 
-        .top-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 16px;
-            align-items: center;
-            margin-bottom: 28px;
-            border-bottom: 1px solid rgba(176, 84, 205, 0.18);
-            padding-bottom: 16px;
-        }
-
         h1 {
             margin: 0;
-            font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+
+            font-size:
+                clamp(1.8rem, 2.4vw, 2.4rem);
+
             letter-spacing: -0.04em;
         }
 
         .subtitle {
             margin: 8px 0 0;
+
             color: #92a2c6;
+
             font-size: 0.95rem;
         }
 
-        form {
+
+        /* =========================
+           SEARCH
+           ========================= */
+
+        .search-form {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(140px, 1fr));
+
             gap: 12px;
+
             width: 100%;
+
             margin-bottom: 20px;
         }
 
         input,
         select,
-        button {
+        .search-button {
             width: 100%;
+
             border-radius: 14px;
-            border: 1px solid rgba(164, 80, 195, 0.22);
-            background: rgba(130, 47, 148, 0.1);
+
+            border:
+                1px solid rgba(164, 80, 195, 0.22);
+
+            background:
+                rgba(130, 47, 148, 0.1);
+
             color: #f4edff;
+
             padding: 12px 14px;
+
             font-size: 0.95rem;
         }
 
         input:focus,
         select:focus,
-        button:focus {
+        .search-button:focus {
             outline: none;
+
             border-color: #a96edb;
-            box-shadow: 0 0 0 4px rgba(169, 110, 219, 0.16);
+
+            box-shadow:
+                0 0 0 4px rgba(169, 110, 219, 0.16);
         }
 
-        button {
+        .search-button {
             background: #f5c518;
             color: #09090a;
+
             border-color: transparent;
+
             cursor: pointer;
+
             min-width: 110px;
-            transition: transform 0.2s ease, background-color 0.2s ease;
+
+            transition:
+                transform 0.2s ease,
+                background-color 0.2s ease;
         }
 
-        button:hover {
+        .search-button:hover {
             transform: translateY(-1px);
             background: #ebae0f;
         }
 
+
+        /* =========================
+           BAND GRID
+           ========================= */
+
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+
+            grid-template-columns:
+                repeat(auto-fill, minmax(260px, 1fr));
+
             gap: 24px;
         }
 
         .card {
-            background: rgba(11, 8, 18, 0.92);
-            border: 1px solid rgba(174, 78, 216, 0.18);
+            background:
+                rgba(11, 8, 18, 0.92);
+
+            border:
+                1px solid rgba(174, 78, 216, 0.18);
+
             border-radius: 24px;
+
             overflow: hidden;
+
             text-decoration: none;
+
             color: inherit;
-            transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+
+            transition:
+                transform 0.24s ease,
+                box-shadow 0.24s ease,
+                border-color 0.24s ease;
         }
 
         .card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 24px 70px rgba(82, 8, 102, 0.32);
-            border-color: rgba(190, 83, 218, 0.26);
+
+            box-shadow:
+                0 24px 70px rgba(82, 8, 102, 0.32);
+
+            border-color:
+                rgba(190, 83, 218, 0.26);
         }
 
         .poster {
             min-height: 160px;
             max-height: 180px;
-            background: linear-gradient(135deg, rgba(88, 166, 255, 0.12), rgba(245, 197, 24, 0.12));
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(88, 166, 255, 0.12),
+                    rgba(245, 197, 24, 0.12)
+                );
+
             display: grid;
             place-items: center;
+
             font-size: 28px;
             font-weight: 800;
-            color: rgba(255, 255, 255, 0.82);
+
+            color:
+                rgba(255, 255, 255, 0.82);
+
             overflow: hidden;
         }
 
         .poster img {
             width: 100%;
             height: 100%;
+
             object-fit: cover;
+
             display: block;
         }
 
@@ -172,64 +393,85 @@
 
         .info h2 {
             margin: 0 0 12px;
+
             font-size: 1.25rem;
+
             color: #f8ebff;
-            font-family: Georgia, 'Times New Roman', serif;
+
+            font-family:
+                Georgia,
+                'Times New Roman',
+                serif;
         }
 
         .info p {
             margin: 9px 0;
+
             color: #bbc7da;
+
             line-height: 1.6;
+
             font-size: 0.95rem;
         }
 
+
+        /* =========================
+           RATING
+           ========================= */
+
         .rating {
             display: inline-flex;
+
             align-items: center;
+
             gap: 8px;
+
             color: #d799ff;
+
             font-weight: 700;
         }
 
         .rating .stars {
             color: #f5c518;
+
             font-size: 1.1rem;
         }
 
         .rating .rating-meta {
             color: #bbc7da;
+
             font-size: 0.9rem;
+
             font-weight: 400;
         }
 
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 12px;
-            border-radius: 999px;
-            background: rgba(150, 45, 155, 0.16);
-            color: #e9dcff;
-            border: 1px solid rgba(214, 91, 214, 0.22);
-            font-size: 0.9rem;
-            margin-top: 12px;
-        }
+
+        /* =========================
+           PAGINATION
+           ========================= */
 
         .pagination {
             display: flex;
+
             flex-wrap: wrap;
+
             justify-content: center;
             align-items: center;
+
             gap: 18px;
+
             margin-top: 34px;
+
             color: #94a5c4;
+
             font-size: 0.95rem;
         }
 
         .pagination a {
             color: #58a6ff;
+
             text-decoration: none;
+
             transition: color 0.2s ease;
         }
 
@@ -239,142 +481,385 @@
 
         .footer-link {
             color: #58a6ff;
+
             text-decoration: none;
+
             display: inline-block;
+
             margin-top: 20px;
         }
 
+
+        /* =========================
+           MOBILE
+           ========================= */
+
         @media (max-width: 840px) {
-            .top-bar {
-                flex-direction: column;
-                align-items: flex-start;
+
+            .topbar-inner {
+                flex-wrap: wrap;
             }
 
-            form {
+            .topbar-brand {
+                order: -1;
+
+                width: 100%;
+
+                text-align: center;
+            }
+
+            .topbar-nav,
+            .topbar-user {
+                flex: auto;
+
+                flex-wrap: wrap;
+            }
+
+            .topbar-user {
+                justify-content: flex-start;
+            }
+
+            .search-form {
                 grid-template-columns: 1fr;
             }
         }
-    </style>
 
+    </style>
 </head>
+
+
 <body>
 
-<div class="shell">
-    <div class="rose">
-        <div class="container">
 
-<h1 style="text-align:center; margin-top:8px;">Browse Bands</h1>
+<!-- =========================
+     TOP BAR
+     ========================= -->
 
-<form method="get">
+<header class="topbar">
 
-    <input
-        type="text"
-        name="search"
-        placeholder="Search band"
-        value="{{ request.GET.search }}">
-
-    <input
-        type="text"
-        name="genre"
-        placeholder="Genre"
-        value="{{ request.GET.genre }}">
-
-    <input
-        type="text"
-        name="country"
-        placeholder="Country"
-        value="{{ request.GET.country }}">
-
-    <select name="sort">
-        <option value="">Sort by</option>
-
-        <option value="name"
-        {% if request.GET.sort == "name" %}selected{% endif %}>
-        Name
-        </option>
-
-        <option value="year"
-        {% if request.GET.sort == "year" %}selected{% endif %}>
-        Formed year
-        </option>
-
-    </select>
-
-    <button type="submit">Search</button>
-
-    <a class="footer-link" href="/">Back home</a>
-
-</form>
-
-<div class="grid">
-
-{% for band in bands %}
-
-<a class="card" href="{% url 'band_detail' band.id %}">
-
-    <div class="poster">
-        {% if band.image_url %}
-            <img src="{{ band.image_url }}" alt="{{ band.name }}" loading="lazy">
-        {% else %}
-            🎸
-        {% endif %}
-    </div>
-
-    <div class="info">
-
-        <h2>{{ band.name }}</h2>
-
-        <p><strong>Genre:</strong> {{ band.genre.name }}</p>
-
-        <p><strong>Location:</strong> {{ band.country }}</p>
-
-        <p><strong>Formed:</strong> {{ band.formed_year }}</p>
-
-        <p class="rating">
-            <span class="stars">★</span>
-            <span class="rating-value">{{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}</span>
-            <span class="rating-meta">({{ band.review_count }} reviews)</span>
-        </p>
-
-    </div>
-
-</a>
-
-{% empty %}
-
-<p>No bands found.</p>
-
-{% endfor %}
-
-</div>
-
-<div class="pagination">
-{% if bands.has_previous %}
-<a href="?page={{ bands.previous_page_number }}&search={{ request.GET.search }}&genre={{ request.GET.genre }}&country={{ request.GET.country }}&sort={{ request.GET.sort }}">
-    ← Previous
-</a>
-{% endif %}
-
-<span>
-    Page {{ bands.number }} of {{ bands.paginator.num_pages }}
-</span>
-
-{% if bands.has_next %}
-<a href="?page={{ bands.next_page_number }}&search={{ request.GET.search }}&genre={{ request.GET.genre }}&country={{ request.GET.country }}&sort={{ request.GET.sort }}">
-    Next →
-</a>
-{% endif %}
-</div>
-
-<br>
+    <div class="topbar-inner">
 
 
+        <!-- LEFT -->
 
-            <br>
+        <nav class="topbar-nav">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/api/bands/">
+                Bands
+            </a>
+
+            <a href="/api/persons/">
+                People
+            </a>
+
+        </nav>
+
+
+        <!-- CENTER -->
+
+        <div class="topbar-brand">
+            🤘 MetalDB
+        </div>
+
+
+        <!-- RIGHT -->
+
+        <div class="topbar-user">
+
+
+            {% if user.is_authenticated %}
+
+
+                <div class="topbar-profile">
+
+
+                    {% if user.profile.image_url %}
+
+                        <img
+                            src="{{ request.user.profile.image_url }}"
+                            alt="{{ request.user.username }}"
+                            class="topbar-avatar"
+                        >
+
+                    {% else %}
+
+                        <div class="topbar-avatar-placeholder">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <span class="topbar-username">
+                        Hei, {{ user.username }}
+                    </span>
+
+
+                </div>
+
+
+                <a href="{% url 'my_profile' %}">
+                    My Profile
+                </a>
+
+
+                <a href="/api/logout/">
+                    Logg ut
+                </a>
+
+
+            {% else %}
+
+
+                <a href="/api/login-form/">
+                    Logg inn
+                </a>
+
+
+            {% endif %}
+
 
         </div>
+
+
     </div>
+
+</header>
+
+
+
+<!-- =========================
+     BANDS
+     ========================= -->
+
+<div class="shell">
+
+    <div class="rose">
+
+        <div class="container">
+
+
+            <h1 style="text-align:center; margin-top:8px;">
+                Browse Bands
+            </h1>
+
+
+            <!-- SEARCH -->
+
+            <form method="get" class="search-form">
+
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search band"
+                    value="{{ request.GET.search }}"
+                >
+
+
+                <input
+                    type="text"
+                    name="genre"
+                    placeholder="Genre"
+                    value="{{ request.GET.genre }}"
+                >
+
+
+                <input
+                    type="text"
+                    name="country"
+                    placeholder="Country"
+                    value="{{ request.GET.country }}"
+                >
+
+
+                <select name="sort">
+
+                    <option value="">
+                        Sort by
+                    </option>
+
+
+                    <option
+                        value="name"
+                        {% if request.GET.sort == "name" %}selected{% endif %}
+                    >
+                        Name
+                    </option>
+
+
+                    <option
+                        value="year"
+                        {% if request.GET.sort == "year" %}selected{% endif %}
+                    >
+                        Formed year
+                    </option>
+
+                </select>
+
+
+                <button
+                    type="submit"
+                    class="search-button"
+                >
+                    Search
+                </button>
+
+
+            </form>
+
+
+
+            <!-- =========================
+                 BAND CARDS
+                 ========================= -->
+
+            <div class="grid">
+
+
+                {% for band in bands %}
+
+
+                    <a
+                        class="card"
+                        href="{% url 'band_detail' band.id %}"
+                    >
+
+
+                        <div class="poster">
+
+
+                            {% if band.image_url %}
+
+                                <img
+                                    src="{{ band.image_url }}"
+                                    alt="{{ band.name }}"
+                                    loading="lazy"
+                                >
+
+                            {% else %}
+
+                                🎸
+
+                            {% endif %}
+
+
+                        </div>
+
+
+
+                        <div class="info">
+
+
+                            <h2>
+                                {{ band.name }}
+                            </h2>
+
+
+                            <p>
+                                <strong>Genre:</strong>
+                                {{ band.genre.name }}
+                            </p>
+
+
+                            <p>
+                                <strong>Location:</strong>
+                                {{ band.country }}
+                            </p>
+
+
+                            <p>
+                                <strong>Formed:</strong>
+                                {{ band.formed_year }}
+                            </p>
+
+
+                            <p class="rating">
+
+                                <span class="stars">
+                                    ★
+                                </span>
+
+                                <span class="rating-value">
+                                    {{ band.average_rating|default_if_none:"0.0"|floatformat:1 }}
+                                </span>
+
+                                <span class="rating-meta">
+                                    ({{ band.review_count }} reviews)
+                                </span>
+
+                            </p>
+
+
+                        </div>
+
+
+                    </a>
+
+
+                {% empty %}
+
+
+                    <p>
+                        No bands found.
+                    </p>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+
+            <!-- =========================
+                 PAGINATION
+                 ========================= -->
+
+            <div class="pagination">
+
+
+                {% if bands.has_previous %}
+
+                    <a
+                        href="?page={{ bands.previous_page_number }}&search={{ request.GET.search }}&genre={{ request.GET.genre }}&country={{ request.GET.country }}&sort={{ request.GET.sort }}"
+                    >
+                        ← Previous
+                    </a>
+
+                {% endif %}
+
+
+                <span>
+                    Page {{ bands.number }}
+                    of {{ bands.paginator.num_pages }}
+                </span>
+
+
+                {% if bands.has_next %}
+
+                    <a
+                        href="?page={{ bands.next_page_number }}&search={{ request.GET.search }}&genre={{ request.GET.genre }}&country={{ request.GET.country }}&sort={{ request.GET.sort }}"
+                    >
+                        Next →
+                    </a>
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+    </div>
+
 </div>
+
 
 </body>
 </html>

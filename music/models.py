@@ -89,10 +89,16 @@ class BandMember(models.Model):
 class Person(models.Model):
     name = models.CharField(max_length=200)
     birth_year = models.IntegerField(null=True, blank=True)
+    death_year = models.IntegerField(null=True, blank=True)
     country = models.CharField(max_length=100, blank=True)
     image_url = models.URLField(max_length=500, blank=True, default="")
     bio = models.TextField(blank=True)
-    band = models.ForeignKey(Band, on_delete=models.CASCADE, null=True, blank=True)
+    band = models.ForeignKey(
+        Band,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
 
     def __str__(self):
         return self.name
@@ -177,5 +183,23 @@ class BandFollow(models.Model):
     def __str__(self):
         return f"{self.user.username} follows {self.band.name}"
 
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="profile"
+    )
+
+    image_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default=""
+    )
+
+    bio = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.user.username
 
 
