@@ -204,6 +204,23 @@ def create_band_view(request):
         }
     }, status=201)
 
+@login_required
+@user_passes_test(is_admin)
+def genres_admin_view(request):
+    genres = Genre.objects.all().order_by("name")
+
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+
+        if name:
+            Genre.objects.get_or_create(name=name)
+
+        return redirect("genres_admin")
+
+    return render(request, "genres_admin.html", {
+        "genres": genres
+    })
+
 def create_band_form_view(request):
     if not request.user.is_authenticated:
         return redirect("/api/login-form/")
@@ -345,34 +362,34 @@ def create_genre_view(request):
         "id": genre.id
     })
 
-@csrf_exempt
+@login_required
+@user_passes_test(is_admin)
 def edit_genre_view(request, genre_id):
-    if request.method != "POST":
-        return JsonResponse({"error": "POST required"}, status=405)
+    genre = get_object_or_404(Genre, id=genre_id)
 
-    genre = Genre.objects.get(id=genre_id)
-    data = json.loads(request.body)
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
 
-    genre.name = data.get("name", genre.name)
-    genre.save()
+        if name:
+            genre.name = name
+            genre.save()
 
-    return JsonResponse({
-        "message": "Genre updated",
-        "id": genre.id
+        return redirect("genres_admin")
+
+    return render(request, "edit_genre.html", {
+        "genre": genre
     })
 
 
-@csrf_exempt
+@login_required
+@user_passes_test(is_admin)
 def delete_genre_view(request, genre_id):
-    if request.method != "POST":
-        return JsonResponse({"error": "POST required"}, status=405)
+    genre = get_object_or_404(Genre, id=genre_id)
 
-    genre = Genre.objects.get(id=genre_id)
-    genre.delete()
+    if request.method == "POST":
+        genre.delete()
 
-    return JsonResponse({
-        "message": "Genre deleted"
-    })
+    return redirect("genres_admin")
 
 
 @csrf_exempt

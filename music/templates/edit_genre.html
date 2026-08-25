@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Genre</title>
+</head>
+
+<body>
+
+<h1>Edit Genre</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <input
+        type="text"
+        name="name"
+        value="{{ genre.name }}"
+        required
+    >
+
+    <button type="submit">
+        Save
+    </button>
+</form>
+
+<a href="{% url 'genres_admin' %}">
+    Back
+</a>
+
+</body>
+</html>
