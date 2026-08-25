@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Genres</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #08040d;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .genre {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 16px;
+            margin-bottom: 12px;
+
+            background: #17101f;
+            border-radius: 14px;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #473453;
+            background: #0d0912;
+            color: white;
+        }
+
+        button,
+        .btn {
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 999px;
+
+            text-decoration: none;
+            color: white;
+            background: #7c3aed;
+
+            cursor: pointer;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        form.create {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Manage Genres</h1>
+
+    <form method="post" class="create">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="name"
+            placeholder="New genre..."
+            required
+        >
+
+        <button type="submit">
+            Add Genre
+        </button>
+    </form>
+
+
+    {% for genre in genres %}
+
+        <div class="genre">
+
+            <strong>
+                {{ genre.name }}
+            </strong>
+
+            <div class="actions">
+
+                <a
+                    class="btn"
+                    href="{% url 'edit_genre' genre.id %}"
+                >
+                    Edit
+                </a>
+
+                <form
+                    method="post"
+                    action="{% url 'delete_genre' genre.id %}"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="delete"
+                        onclick="return confirm('Delete this genre?');"
+                    >
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>No genres yet.</p>
+
+    {% endfor %}
+
+
+    <br>
+
+    <a class="btn" href="/">
+        Back home
+    </a>
+
+</div>
+
+</body>
+</html>

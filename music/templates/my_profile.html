@@ -133,6 +133,11 @@
 
 <div class="page">
 
+        <a class="btn" href="/">
+        Back home
+    </a>
+
+
     <section class="profile-card">
 
         <div class="profile-header">
@@ -147,10 +152,6 @@
 
            <div>
     <h1>{{ user.username }}</h1>
-
-    <a class="btn" href="{% url 'account_settings' %}">
-        Settings
-    </a>
 
     {% if profile.bio %}
         <p>{{ profile.bio }}</p>
@@ -260,9 +261,6 @@
     </section>
 
 
-    <a class="btn" href="/">
-        Back home
-    </a>
 
 </div>
 

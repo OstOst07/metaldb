@@ -674,7 +674,19 @@
         </section>
 
 {% for review in reviews %}
+{% if user.is_staff %}
+    <form method="post"
+          action="{% url 'delete_review_admin' review.id %}"
+          style="display:inline;">
 
+        {% csrf_token %}
+
+        <button type="submit"
+                onclick="return confirm('Delete this comment?');">
+            Delete comment
+        </button>
+    </form>
+{% endif %}
     <article class="review">
 
         <div class="review-user">

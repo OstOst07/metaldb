@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, album_detail_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, delete_review_admin_view, edit_genre_view, follow_artist_view, follow_band_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, approve_band_view, monitoring_dashboard_view, person_detail_view, public_bands_view, remove_band_person_view, band_detail_view, people_view, submit_review_api, submit_review_form_view, edit_review_view, delete_review_view, login_form_view, register_view, track_detail_view, unfollow_artist_view, unfollow_band_view, health_check, my_profile_view, account_settings_view
+from .views import add_band_person_view, admin_bands_view, admin_cast_crew_view, admin_people_view, album_detail_view, band_detail_api, browse_bands_api_view, create_genre_view, create_person_form_view, create_person_view, delete_band_view, delete_genre_view, delete_person_view, delete_review_admin_view, edit_genre_view, follow_artist_view, follow_band_view, login_view, logout_view, admin_only_view, create_band_view, create_band_form_view, edit_band_view, archive_band_view, approve_band_view, monitoring_dashboard_view, person_detail_view, public_bands_view, remove_band_person_view, band_detail_view, people_view, submit_review_api, submit_review_form_view, edit_review_view, delete_review_view, login_form_view, register_view, track_detail_view, unfollow_artist_view, unfollow_band_view, health_check, my_profile_view, account_settings_view, genres_admin_view
 
 urlpatterns = [
     path("login/", login_view),
@@ -15,8 +15,9 @@ urlpatterns = [
     path("bands/delete/<int:band_id>/", delete_band_view),
     path("bands/admin/", admin_bands_view),
     path("genres/create/", create_genre_view),
-    path("genres/edit/<int:genre_id>/", edit_genre_view),
-    path("genres/delete/<int:genre_id>/", delete_genre_view),
+    path("genres/admin/", genres_admin_view, name="genres_admin"),
+    path("genres/edit/<int:genre_id>/", edit_genre_view, name="edit_genre"),
+    path("genres/delete/<int:genre_id>/", delete_genre_view, name="delete_genre"),
     path("persons/create/", create_person_view),
     path("persons/delete/<int:person_id>/", delete_person_view),
     path("persons/admin/", admin_people_view),
@@ -49,4 +50,3 @@ urlpatterns = [
     path("monitoring/", monitoring_dashboard_view, name="monitoring_dashboard"),
     path("settings/", account_settings_view, name="account_settings")
 ]
-
