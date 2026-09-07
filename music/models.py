@@ -37,7 +37,7 @@ class Band(models.Model):
             path = parsed.path.lstrip("/")
             return f"https://open.spotify.com/embed/{path}"
 
-        # support URLs with query strings like ?si=...
+        # support URLs with query strings like ?
         path = parsed.path.strip("/")
         if path.startswith("track/") or path.startswith("album/") or path.startswith("playlist/") or path.startswith("episode/"):
             return f"https://open.spotify.com/embed/{path}"
