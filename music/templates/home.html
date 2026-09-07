@@ -405,15 +405,14 @@ main {
             .audio-controls audio, .audio-controls iframe { max-height: 96px; }
         }
 
-        .audio-controls iframe {
-            min-height: 64px;
-            max-height: 72px;
-        }
-
-        .audio-controls audio {
-            background: rgba(255,255,255,0.04);
-            height: 54px;
-        }
+.audio-controls iframe {
+    width: 100%;
+    height: 152px;
+    min-height: 152px;
+    max-height: none;
+    border: 0;
+    border-radius: 12px;
+}
 
 
 
@@ -861,6 +860,54 @@ main {
                 height: 40px;
             }
         }
+        .admin-menu {
+    position: relative;
+}
+
+.admin-button {
+    font-family: inherit;
+}
+
+.admin-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+
+    width: 220px;
+    padding: 10px;
+
+    display: none;
+
+    background: #16091d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+    z-index: 9999;
+}
+
+.admin-menu:hover .admin-dropdown,
+.admin-menu:focus-within .admin-dropdown {
+    display: block;
+}
+
+.admin-dropdown a {
+    display: block;
+
+    padding: 11px 13px;
+
+    color: #f6f2ff;
+    text-decoration: none;
+
+    border-radius: 10px;
+
+    font-weight: 600;
+}
+
+.admin-dropdown a:hover {
+    background: rgba(255, 255, 255, 0.10);
+}
     </style>
 </head>
 <body>
@@ -870,10 +917,49 @@ main {
             <nav class="header-nav">
                 <a class="nav-link" href="/api/bands/">Bands</a>
                 <a class="nav-link" href="/api/persons/">People</a>
-                {% if is_admin %}
-                    <a class="nav-link" href="/api/bands/admin/">Admin bands</a>
-                    <a class="nav-link" href="/api/bands/create-form/">Add Band</a>
-                {% endif %}
+  {% if is_admin %}
+
+     <div class="admin-menu">
+
+    <button type="button" class="nav-link admin-button">
+        Admin ▾
+    </button>
+
+    <div class="admin-dropdown">
+
+        <a href="/api/bands/admin/">
+            Admin Bands
+        </a>
+
+        <a href="/api/bands/create-form/">
+            Add Band
+        </a>
+
+        <a href="/api/persons/admin/">
+            Admin People
+        </a>
+
+        <a href="/api/persons/create-form/">
+            Add Person
+        </a>
+
+        <a href="/api/bands/cast-crew/admin/">
+            Add People to Bands
+        </a>
+
+        <a href="/api/genres/admin/">
+            Genres
+        </a>
+
+        <a href="/api/monitoring/">
+            Monitoring
+        </a>
+
+    </div>
+
+       </div>
+
+{% endif %}
             </nav>
         <div class="header-title">
             <h1>🤘 MetalDB</h1>

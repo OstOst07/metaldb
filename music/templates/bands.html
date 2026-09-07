@@ -39,9 +39,6 @@
         }
 
 
-        /* =========================
-           TOP BAR
-           ========================= */
 
         .topbar {
             position: sticky;
@@ -153,9 +150,7 @@
         }
 
 
-        /* =========================
-           BANDS PAGE
-           ========================= */
+
 
         .shell {
             width: 100%;
@@ -242,10 +237,7 @@
         }
 
 
-        /* =========================
-           SEARCH
-           ========================= */
-
+  
         .search-form {
             display: grid;
 
@@ -311,9 +303,6 @@
         }
 
 
-        /* =========================
-           BAND GRID
-           ========================= */
 
         .grid {
             display: grid;
@@ -415,9 +404,7 @@
         }
 
 
-        /* =========================
-           RATING
-           ========================= */
+
 
         .rating {
             display: inline-flex;
@@ -445,10 +432,6 @@
             font-weight: 400;
         }
 
-
-        /* =========================
-           PAGINATION
-           ========================= */
 
         .pagination {
             display: flex;
@@ -490,10 +473,6 @@
         }
 
 
-        /* =========================
-           MOBILE
-           ========================= */
-
         @media (max-width: 840px) {
 
             .topbar-inner {
@@ -531,9 +510,6 @@
 <body>
 
 
-<!-- =========================
-     TOP BAR
-     ========================= -->
 
 <header class="topbar">
 
@@ -614,10 +590,13 @@
 
             {% else %}
 
+        <a class="btn btn-primary" href="/api/login-form/">
+            Logg inn
+        </a>
 
-                <a href="/api/login-form/">
-                    Logg inn
-                </a>
+        <a class="btn" href="/api/register/">
+            Opprett bruker
+        </a>
 
 
             {% endif %}
@@ -708,9 +687,7 @@
 
 
 
-            <!-- =========================
-                 BAND CARDS
-                 ========================= -->
+
 
             <div class="grid">
 
@@ -810,9 +787,6 @@
 
 
 
-            <!-- =========================
-                 PAGINATION
-                 ========================= -->
 
             <div class="pagination">
 

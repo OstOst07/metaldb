@@ -43,9 +43,7 @@
         }
 
 
-        /* =========================
-           TOP BAR
-           ========================= */
+
 
         .topbar {
             position: sticky;
@@ -156,9 +154,7 @@
         }
 
 
-        /* =========================
-           PEOPLE PAGE
-           ========================= */
+
 
         .layout {
             max-width: 960px;
@@ -230,9 +226,7 @@
         }
 
 
-        /* =========================
-           PEOPLE GRID
-           ========================= */
+
 
         .grid {
             display: grid;
@@ -319,9 +313,6 @@
         }
 
 
-        /* =========================
-           CARD BUTTONS
-           ========================= */
 
         .actions-row {
             display: flex;
@@ -347,10 +338,6 @@
         }
 
 
-        /* =========================
-           EMPTY STATE
-           ========================= */
-
         .empty-state-card {
             background:
                 rgba(15, 23, 42, 0.92);
@@ -368,9 +355,6 @@
         }
 
 
-        /* =========================
-           MOBILE
-           ========================= */
 
         @media (max-width: 760px) {
 
@@ -417,10 +401,6 @@
 <body>
 
 
-<!-- =========================
-     TOP BAR
-     ========================= -->
-
 <header class="topbar">
 
     <div class="topbar-inner">
@@ -445,14 +425,12 @@
         </nav>
 
 
-        <!-- CENTER -->
 
         <div class="topbar-brand">
             🤘 MetalDB
         </div>
 
 
-        <!-- RIGHT -->
 
         <div class="topbar-user">
 
@@ -497,9 +475,14 @@
             {% else %}
 
 
-                <a href="/api/login-form/">
-                    Logg inn
-                </a>
+        <a class="btn btn-primary" href="/api/login-form/">
+            Logg inn
+        </a>
+
+        <a class="btn" href="/api/register/">
+            Opprett bruker
+        </a>
+
 
 
             {% endif %}
@@ -512,9 +495,6 @@
 
 
 
-<!-- =========================
-     PEOPLE PAGE
-     ========================= -->
 
 <div class="layout">
 
@@ -553,11 +533,6 @@
 
     </header>
 
-
-
-    <!-- =========================
-         PEOPLE CARDS
-         ========================= -->
 
 
     {% if people %}
@@ -678,7 +653,6 @@
                                     >
                                         Delete
                                     </button>
-
                                 </form>
 
 
