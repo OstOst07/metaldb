@@ -20,7 +20,7 @@ Prosjektet benytter følgende teknologier:
 ---
 
 ## Status
-🚧 **Sprint 4 – Under utvikling**
+🚧 **Done**
 
 ## Accessing the dev server from other devices (LAN / phone)
 
