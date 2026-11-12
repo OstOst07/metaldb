@@ -223,5 +223,5 @@ content = '''<!DOCTYPE html>
     </div>
 </body>
 </html>
-''', encoding='utf-8')
+'''
 Path('music/templates/admin_cast_crew.html').write_text(content, encoding='utf-8')

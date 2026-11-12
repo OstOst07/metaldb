@@ -89,7 +89,7 @@ class BandCreateIntegrationTests(TestCase):
         self.assertTrue(Band.objects.filter(name="Metallica").exists())
         self.assertTrue(Genre.objects.filter(name="Thrash Metal").exists())
 
-    def test_normal_user_cannot_create_band(self):
+    def test_normal_user_submission_is_archived_until_approved(self):
         self.client.login(username="normal2", password="testpass123")
 
         response = self.client.post(
@@ -98,7 +98,8 @@ class BandCreateIntegrationTests(TestCase):
             content_type="application/json"
         )
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(Band.objects.get(name="Slayer").is_archived)
 
     def test_anonymous_user_cannot_create_band(self):
         response = self.client.post(
@@ -145,41 +146,12 @@ class BandUpdateIntegrationTests(TestCase):
 class BandArchiveDeleteIntegrationTests(TestCase):
     def setUp(self):
         self.client = Client()
-
-        self.genre = Genre.objects.create(name="Heavy Metal")
-
-        self.band = Band.objects.create(
-            name="Test Band",
-            genre=self.genre,
-            formed_year=2000,
-            country="Norway"
+        admin = User.objects.create_superuser(
+            username="band_admin",
+            email="band_admin@example.com",
+            password="testpass123",
         )
-
-    def test_archive_band(self):
-        response = self.client.post(
-            f"/api/bands/archive/{self.band.id}/"
-        )
-
-        self.assertEqual(response.status_code, 302)
-
-        self.band.refresh_from_db()
-        self.assertTrue(self.band.is_archived)
-
-    def test_delete_band(self):
-        response = self.client.post(
-            f"/api/bands/delete/{self.band.id}/"
-        )
-
-        self.assertEqual(response.status_code, 302)
-
-        self.assertFalse(
-            Band.objects.filter(id=self.band.id).exists()
-        )
-
-
-class BandArchiveDeleteIntegrationTests(TestCase):
-    def setUp(self):
-        self.client = Client()
+        self.client.force_login(admin)
 
         self.genre = Genre.objects.create(
             name="Heavy Metal"
@@ -219,6 +191,12 @@ class BandArchiveDeleteIntegrationTests(TestCase):
 class BandPersonLinkIntegrationTests(TestCase):
     def setUp(self):
         self.client = Client()
+        admin = User.objects.create_superuser(
+            username="member_admin",
+            email="member_admin@example.com",
+            password="testpass123",
+        )
+        self.client.force_login(admin)
 
         self.genre = Genre.objects.create(name="Black Metal")
 
@@ -637,4 +615,3 @@ class ReviewEditDeleteIntegrationTests(TestCase):
         self.assertTrue(
             Review.objects.filter(id=self.review.id).exists()
         )
-

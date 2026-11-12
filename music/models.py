@@ -1,7 +1,7 @@
 import urllib.parse
 
-from django.db import models
-from django.contrib.auth.models import User
+from django.db import models  # pyright: ignore[reportMissingModuleSource]
+from django.contrib.auth.models import User  # pyright: ignore[reportMissingModuleSource]
 
 
 

@@ -1,0 +1,10 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+htmlcov/
+.coverage*
+.env
+*.sqlite3
+metaldb.db
